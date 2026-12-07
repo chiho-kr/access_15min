@@ -1,0 +1,9 @@
+{
+  "pythonReferenceNodes": 455,
+  "workerReferenceNodes": 455,
+  "tenMinuteRoadMetres": 20581.085594509135,
+  "fifteenMinuteRoadMetres": 44131.11062668413,
+  "twentyMinuteRoadMetres": 61533.17565283594,
+  "olderAdultFifteenRoadMetres": 37794.34939826386,
+  "status": "passed"
+}

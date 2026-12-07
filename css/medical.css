@@ -1,0 +1,23 @@
+.medical-summary{font-size:12px;font-weight:650;color:#287d70;margin:13px 0;line-height:1.6}.medical-counts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.medical-counts>.medical-category{border:1px solid #e8eeeb;border-radius:8px;background:#fafcfb;padding:10px}.medical-counts span{font-size:11px;display:block;color:#697771}.medical-counts b{font-size:22px;display:block;margin:5px 0;color:#2c4f46}.medical-counts b small{font-size:10px;margin-left:3px;font-weight:400}.medical-counts>.medical-category>small{font-size:10px;color:#8a9791;display:block;line-height:1.5}.real-medical-list{max-height:320px;overflow:auto;scrollbar-width:thin}.real-medical-row{display:flex;align-items:center;width:100%;padding:11px 0;border:0;border-bottom:1px solid #edf0ed;border-radius:0;gap:8px;text-align:left;background:white}.real-medical-row:hover{background:#f6faf7}.real-medical-icon{background:#edf7f3;color:#278473;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;font-size:19px;flex-shrink:0}.real-medical-icon.pharmacy-key{background:#f3eff9;color:#9174ae;font-size:13px}.real-medical-name{min-width:0;flex:1}.real-medical-name strong{display:block;font-size:11px;font-weight:650;word-break:keep-all;line-height:1.5}.real-medical-name small{display:block;font-size:10px;color:#8c9794;line-height:1.6;margin-top:2px;max-height:32px;overflow:hidden}.real-medical-time{font-size:15px;font-weight:750;white-space:nowrap;color:#2a7768}.real-medical-time small{font-size:10px;font-weight:400;margin-left:2px}.more-facilities{width:100%;font-size:11px;padding:9px;margin-top:9px;color:#687d73;background:#f9fbfa}.medical-filter-note{font-size:10px;color:#83928b;line-height:1.7;margin:12px 0}.medical-source{font-size:10px;color:#83928b;line-height:1.8;padding:9px 0;border-top:1px solid #edf1ed}.medical-source summary{cursor:pointer;font-weight:650}.medical-source p{margin:7px 0}.medical-map-icon{background:white;color:#278473;border:1px solid #cbe5d9;border-radius:50%;text-align:center;line-height:20px;font-size:20px;font-weight:700;box-shadow:0 2px 7px #1e453524}.medical-map-pharmacy{color:#9071b0;border-color:#ded2eb;font-size:12px}.med-key{color:#278473;font-size:16px;font-weight:750}.pharmacy-key{color:#9071b0}.facility-popup{max-width:260px}.facility-popup b{font-size:13px}.facility-popup p{font-size:11px;line-height:1.6;margin:7px 0}.facility-popup small{font-size:10px;color:#8e9891}
+
+/* Keep facilities subordinate to apartment locations. */
+.medical-map-icon{line-height:12px;font-size:13px;border-color:#d5e6df;box-shadow:none;background:#fffffff2}.medical-map-pharmacy{font-size:8px;border-color:#e3d9ec}
+
+.medical-counts[hidden],.real-medical-list[hidden],#backMedical[hidden]{display:none}
+.medical-category{text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.medical-category:hover{border-color:#f9b55d;background:#fffaf3}
+.medical-category:focus-visible{outline:2px solid #ff9000;outline-offset:2px}
+.medical-category i{float:right;font-style:normal;color:#8e9b94;font-size:16px;line-height:12px}
+.medical-depth-heading{display:flex;align-items:center;gap:8px}
+.medical-depth-heading>.section-title{flex:1}
+#backMedical{width:27px;height:27px;padding:0;border:1px solid #e4eae6;background:#f8faf8;color:#53685f;font-size:16px;border-radius:6px;cursor:pointer}
+
+/* Solid color markers, shared by the map, legend and facility list. */
+.medical-map-icon{background:#FF3D3D;border:0;box-shadow:none;border-radius:50%}
+.medical-map-icon.medical-map-pharmacy{background:#FF9A9A;border:0}
+.med-key,.real-medical-icon{display:inline-block;width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#FF3D3D}
+.med-key.pharmacy-key,.real-medical-icon.pharmacy-key{background:#FF9A9A}
+.real-medical-icon{margin:0 9px}
+
+.medical-map-icon,.medical-map-icon.medical-map-pharmacy{box-sizing:border-box;border:2px solid #fff}
+.med-key{width:12px;height:12px;box-sizing:border-box;border:2px solid #fff}

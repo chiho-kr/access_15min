@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "facilityCount": 19551,
+  "complex": "apt_1c5316e1457cbbc093c3",
+  "tenMinuteCounts": {
+    "1차 의원": 6,
+    "2차 병원": 0,
+    "3차 상급종합": 0,
+    "약국": 11
+  },
+  "fifteenMinuteCounts": {
+    "1차 의원": 20,
+    "2차 병원": 1,
+    "3차 상급종합": 0,
+    "약국": 28
+  },
+  "twentyMinuteCounts": {
+    "1차 의원": 38,
+    "2차 병원": 2,
+    "3차 상급종합": 0,
+    "약국": 52
+  },
+  "olderAdultFifteenCounts": {
+    "1차 의원": 18,
+    "2차 병원": 1,
+    "3차 상급종합": 0,
+    "약국": 22
+  },
+  "pharmacyDepartmentIndependent": true,
+  "sameEdgeDirectDistance": true,
+  "nearestSample": [
+    {
+      "name": "중계튼튼의원",
+      "minutes": 1.2535101010101009,
+      "distance": 99.27799999999999
+    },
+    {
+      "name": "그린약국",
+      "minutes": 2.484090909090909,
+      "distance": 196.73999999999998
+    },
+    {
+      "name": "박상호의원",
+      "minutes": 4.57159918173395,
+      "distance": 362.07065519332883
+    },
+    {
+      "name": "동산약국",
+      "minutes": 4.57159918173395,
+      "distance": 362.07065519332883
+    },
+    {
+      "name": "중계퍼스트정형외과의원",
+      "minutes": 7.098943175402554,
+      "distance": 562.2362994918823
+    }
+  ]
+}

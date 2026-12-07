@@ -1,0 +1,36 @@
+#realMap{position:absolute;inset:0;z-index:0;background:#f0f2ed}.map-area>.map-canvas,.map-area>.map-pin,.map-area>.map-tag,.map-area>.facility,.map-area>.region-bubble{display:none!important}.map-toolbar,.map-control{z-index:600}.view-description,.map-caption,.north,.legend,.candidates,.compare-tray{z-index:500}.layer-menu{z-index:650}.map-caption{background:#fffffff2;border-radius:5px;padding:5px 8px;top:101px;left:21px}.view-description{max-width:calc(100% - 95px);line-height:1.5;top:69px}.leaflet-control-attribution{font-size:9px!important}.selected-real-pin span{display:block;width:22px;height:22px;background:#ff9000;border:3px solid white;border-radius:50%;box-shadow:0 0 0 6px #ff900033,0 3px 8px #0004}.legend{max-width:270px;width:270px;padding:13px 15px;background:#fffffff2}.legend p{margin:9px 0;font-size:11px;display:flex;align-items:center;gap:6px}.legend small{font-size:10px;color:#8c9495;line-height:1.5;display:block}.road-key{width:20px;height:4px;border-radius:2px;background:#ff9000}.dot-key{width:8px;height:8px;border-radius:50%;background:#617f76;margin-left:8px}.candidate-list{display:flex;gap:7px}.candidate{min-width:0;flex:1;text-align:left;padding:10px}.candidate strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.candidate p{font-size:10px;margin:6px 0 0}.candidate.active{border-color:#ffb34e;background:#fffaf2}.empty-result{font-size:12px;color:#78847c;padding:5px}.walking-result{padding:18px 16px;background:#fffcf6;border:1px solid #ffdfb5;border-radius:10px}.result-eyebrow{font-size:10px;font-weight:750;letter-spacing:.5px;color:#b77b24}.walking-result h3{font-size:14px;margin:9px 0 13px}.real-walk-value{font-size:28px;font-weight:800;letter-spacing:-1px;color:#323a3b}.walking-result p{font-size:12px;line-height:1.7;color:#8a795e;min-height:40px}.walk-metrics{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #efe6d9;padding-top:13px;gap:12px}.walk-metrics small{display:block;font-size:11px;color:#99917f;margin-bottom:6px}.walk-metrics b{font-size:17px}.score-section>#addCompare{margin-top:13px}.real-limit,.real-pending{font-size:12px;line-height:1.8;color:#7c8787;word-break:keep-all}.real-limit{margin-bottom:0}.detail-top .property-meta{flex-wrap:wrap;gap:7px}.detail-top .price-line{flex-wrap:wrap;gap:5px}.detail-top .price-line small{font-size:10px}.detail-top #priceArea{margin-top:12px;width:100%;border:1px solid #e0e4e6;background:white;padding:8px;border-radius:6px;font-size:11px}.detail-top .transaction{line-height:1.7;font-size:10px}.house-title-row h2{overflow-wrap:anywhere}.compare-modal{z-index:1000}.profile-modal{z-index:1001}.map-switch button{cursor:default}.toast{z-index:1100}.score-method{font-size:10px}.age-note{font-size:9px!important}.disclaimer{font-size:9px;gap:15px}.nav span{cursor:default}
+
+/* Quiet, flat reachability styling with no outer glow. */
+.selected-real-pin span{box-shadow:none}
+.road-key{height:3px;background:#eda45e;opacity:.65}
+.score-pending{margin-top:0}
+.score-pending .score-letter{background:#f4ede4;color:#b09676}
+.score-pending .score-meter i,.score-pending .score-meter i:last-child{background:#ece7df}
+.score-pending .score-description{font-size:12px}
+.walk-analysis-details{margin-top:16px;font-size:12px;color:#718078}
+.walk-analysis-details>summary{cursor:pointer;line-height:1.6}
+.walk-analysis-details>summary span{float:right;color:#8c9690;font-size:11px}
+.walk-analysis-details .walking-result{border:0;background:#f8f9f7;margin-top:10px;padding:12px;border-radius:7px}
+.walk-analysis-details .walking-result p{min-height:0;margin-top:0;color:#7c8787}
+.walk-analysis-details .walk-metrics{border-color:#e4e9e3}
+.walk-analysis-details .walk-metrics b{font-size:14px}
+
+.walking-corridor{position:absolute;pointer-events:none;filter:none;box-shadow:none;z-index:1}
+.road-key{height:12px;background:rgba(0,132,255,.4);border:2px solid #0084FF;opacity:1}
+
+.dot-key{width:14px;height:14px;flex-shrink:0}
+
+.dot-key{background:#007F70;border:2px solid #fff;box-sizing:border-box}
+
+.selected-real-pin svg{display:block;overflow:visible;filter:none}
+
+.complex-cluster{display:grid;place-items:center;border-radius:50%;background:rgba(0,127,112,.88);border:2px solid #fff;color:#fff;font-size:14px;font-weight:750;box-sizing:border-box;cursor:pointer}
+.complex-cluster:hover{background:#00695d}
+.complex-cluster:focus-visible{outline:3px solid #ff9000;outline-offset:2px}
+
+.candidate-head{gap:10px;align-items:flex-start}.candidate-head>span{line-height:1.5}.candidate-head>small{flex-shrink:0;line-height:1.5}
+#realMap .leaflet-tile-pane{opacity:.74;filter:saturate(.625) brightness(1.04)}
+
+/* Remove auxiliary labels above the map; retain their status hooks. */
+.map-area>.view-description,.map-area>.map-caption{display:none}
+.legend p:last-child{margin-bottom:0}
