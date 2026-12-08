@@ -29,7 +29,6 @@
 .complex-cluster:focus-visible{outline:3px solid #ff9000;outline-offset:2px}
 
 .candidate-head{gap:10px;align-items:flex-start}.candidate-head>span{line-height:1.5}.candidate-head>small{flex-shrink:0;line-height:1.5}
-#realMap .leaflet-tile-pane{opacity:.74;filter:saturate(.625) brightness(1.04)}
 
 /* Remove auxiliary labels above the map; retain their status hooks. */
 .map-area>.view-description,.map-area>.map-caption{display:none}
