@@ -4,8 +4,30 @@
  let complexes=[],byId=new Map(),selected=null,selectedPrice=null,visible=[],ready=false,requestId=0,debounce,facilities=[],medicalResult=null,listLimit=10,medicalCategory=null;
  const worker=new Worker('./js/national-worker.js');
  let catalog=null,provinceId='r00',provinceName='서울특별시',regionLoadId=0,seoulFacilities=[],overviewPending=false;
- const map=L.map('realMap',{zoomControl:false,preferCanvas:true}).setView([37.558,126.995],12);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(map);
+ const map=L.map('realMap',{zoomControl:false,preferCanvas:true,maxZoom:19}).setView([37.558,126.995],12);
+ // CARTO Positron (OSM 기반 벡터 배경). 이름 라벨은 한글로 표시한다.
+ // 읍·면·동(town, quarter)과 리(village)는 CARTO 타일의 값을, 구·군은 타일에 없어 data/gu_gun_labels.json을 쓴다.
+ const json=url=>fetch(url).then(r=>r.json());
+ Promise.all([json('https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'),json('./data/gu_gun_labels.json')]).then(([style,guGun])=>{
+  const ko=['coalesce',['get','name:ko'],['get','name']],places=style.layers.find(l=>l.id==='place_suburbs');
+  for(const l of style.layers)if(JSON.stringify(l.layout?.['text-field']||'').includes('name'))l.layout['text-field']=ko;
+  const label=(id,size,color,extra)=>({id,type:'symbol',layout:{'text-field':ko,'text-font':['Open Sans Bold','Noto Sans Regular'],'text-size':size,'text-padding':6},paint:{'text-color':color,'text-halo-color':'#fff','text-halo-width':1.5},...extra});
+  style.sources.guGun={type:'geojson',data:guGun};
+  // 표시 시작 축척(Leaflet 기준, MapLibre 값은 1 작다): 군 10, 구 12, 읍·면·동 14, 리 15, 자연마을 16
+  // 군 라벨은 읍내와 위치가 겹쳐 읍·면이 나오는 14부터 숨긴다.
+  const kind=(...k)=>({source:places.source,'source-layer':places['source-layer'],filter:['in',['get','kind_detail'],['literal',k]]});
+  style.layers=style.layers.filter(l=>!['place_town','place_villages'].includes(l.id));
+  Object.assign(style.layers.find(l=>l.id==='place_hamlet'),{minzoom:15,maxzoom:24});
+  const district=(k,color,minzoom,maxzoom)=>label('label_'+k,['interpolate',['linear'],['zoom'],11,12,14,17],color,{source:'guGun',filter:['==',['get','kind'],k],minzoom,maxzoom});
+  // 뒤에 둔 레이어가 겹칠 때 우선한다: 구 > 읍·면·동 > 리 > 도로명
+  style.layers.push(
+   label('label_ri',['interpolate',['linear'],['zoom'],14,11,16,12.5],'#84919b',{...kind('village'),minzoom:14}),
+   label('label_dong',['interpolate',['linear'],['zoom'],13,11,16,14],'#6b7a86',{...kind('quarter','town'),minzoom:13}),
+   district('gu','#44525e',10.5,15.5));
+  // 군은 시 라벨보다 앞에 넣어, 겹치면 시가 남게 한다. 색은 시 라벨과 같다.
+  style.layers.splice(style.layers.findIndex(l=>l.id.startsWith('place_city')),0,district('gun','#697b89',9,13));
+  L.maplibreGL({style}).addTo(map);
+ });
  // Screen-space corridor: 4px path + 4px on each side, with a 2px union outline.
  // The buffer is a visual aid; it does not expand the calculated reachable network.
  const WalkingCorridor=L.Layer.extend({
