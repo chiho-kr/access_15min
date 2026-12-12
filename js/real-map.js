@@ -29,8 +29,16 @@
   style.layers.splice(style.layers.findIndex(l=>l.id.startsWith('place_city')),0,district('gun','#697b89',9,13));
   L.maplibreGL({style}).addTo(map);
  });
- // Screen-space corridor: 4px path + 4px on each side, with a 2px union outline.
- // The buffer is a visual aid; it does not expand the calculated reachable network.
+ // Reachable area: the reached roads widened by about 110 m and smoothed. It is drawn as a light
+ // fill with a dashed edge because it is an estimate; facility reachability still uses network
+ // distance. From zoom 16 the reached roads themselves are drawn as thin lines.
+ const boxBlur=(v,w,h,r)=>{
+  const t=new Float32Array(v.length),n=2*r+1,at=(i,max)=>Math.min(max,Math.max(0,i));
+  for(let pass=0;pass<3;pass++){
+   for(let y=0;y<h;y++){const row=y*w;let sum=0;for(let x=-r;x<=r;x++)sum+=v[row+at(x,w-1)];for(let x=0;x<w;x++){t[row+x]=sum/n;sum+=v[row+at(x+r+1,w-1)]-v[row+at(x-r,w-1)];}}
+   for(let x=0;x<w;x++){let sum=0;for(let y=-r;y<=r;y++)sum+=t[at(y,h-1)*w+x];for(let y=0;y<h;y++){v[y*w+x]=sum/n;sum+=t[at(y+r+1,h-1)*w+x]-t[at(y-r,h-1)*w+x];}}
+  }
+ };
  const WalkingCorridor=L.Layer.extend({
   onAdd(m){this._map=m;this._canvas=L.DomUtil.create('canvas','walking-corridor');this.getPane().appendChild(this._canvas);m.on('moveend zoomend resize',this._draw,this);this._draw();},
   onRemove(m){m.off('moveend zoomend resize',this._draw,this);this._canvas.remove();},
@@ -42,31 +50,30 @@
    L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
    c.width=Math.round(size.x*ratio);c.height=Math.round(size.y*ratio);c.style.width=size.x+'px';c.style.height=size.y+'px';
    const ctx=c.getContext('2d');ctx.scale(ratio,ratio);if(!this._data)return;
-   const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height;
-   const mc=mask.getContext('2d');mc.scale(ratio,ratio);
-   const trace=(context,width,color)=>{context.beginPath();for(const f of this._data.features){const coords=f.geometry.coordinates;for(let i=0;i<coords.length;i++){const p=m.latLngToContainerPoint([coords[i][1],coords[i][0]]);i?context.lineTo(p.x,p.y):context.moveTo(p.x,p.y);}}context.lineWidth=width;context.lineCap='round';context.lineJoin='round';context.strokeStyle=color;context.stroke();};
-   trace(mc,12,'#000');
-   // Fill enclosed gaps for display only; facility reachability still uses network distance.
-   const image=mc.getImageData(0,0,mask.width,mask.height),pixels=image.data;
-   const w=mask.width,h=mask.height,seen=new Uint8Array(w*h),queue=new Uint32Array(w*h);
-   let head=0,tail=0;
-   const visit=index=>{if(!seen[index]&&pixels[index*4+3]<128){seen[index]=1;queue[tail++]=index;}};
-   for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x);}
-   for(let y=1;y<h-1;y++){visit(y*w);visit(y*w+w-1);}
-   while(head<tail){const i=queue[head++],x=i%w;if(x)visit(i-1);if(x<w-1)visit(i+1);if(i>=w)visit(i-w);if(i<w*(h-1))visit(i+w);}
-   for(let i=0;i<w*h;i++)if(!seen[i]){pixels[i*4]=0;pixels[i*4+1]=0;pixels[i*4+2]=0;pixels[i*4+3]=255;}
-   mc.putImageData(image,0,0);
-   // Dilate the unified mask by 2px, then subtract its interior for one outer boundary.
-   for(let i=0;i<16;i++){const angle=i*Math.PI/8;ctx.drawImage(mask,Math.cos(angle)*2,Math.sin(angle)*2,size.x,size.y);}
-   ctx.globalCompositeOperation='source-in';ctx.fillStyle=this.options.outline||'#0084FF';ctx.fillRect(0,0,size.x,size.y);
-   ctx.globalCompositeOperation='destination-out';ctx.drawImage(mask,0,0,size.x,size.y);
-   ctx.globalCompositeOperation='source-over';
-   mc.globalCompositeOperation='source-in';mc.fillStyle=this.options.fill||'rgba(0,132,255,.4)';mc.fillRect(0,0,size.x,size.y);
-   ctx.drawImage(mask,0,0,size.x,size.y);
+   const o=this.options,lines=this._data.features.map(f=>f.geometry.coordinates.map(([lon,lat])=>m.latLngToContainerPoint([lat,lon])));
+   const trace=(context,width,style)=>{context.beginPath();for(const line of lines)line.forEach((p,i)=>i?context.lineTo(p.x,p.y):context.moveTo(p.x,p.y));context.lineWidth=width;context.lineCap='round';context.lineJoin='round';context.strokeStyle=style;context.stroke();};
+   // Blur the widened roads on a coarse grid that extends past the screen, so the edge of the
+   // screen never becomes part of the outline, then take the contour at a fixed level.
+   // The blur is computed here (three box blurs, close to a Gaussian) because canvas filters
+   // are not available in every browser.
+   const metersPerPixel=40075016.686*Math.cos(m.getCenter().lat*Math.PI/180)/2**(m.getZoom()+8);
+   const width=Math.max(8,110/metersPerPixel),pad=200,cell=2,gw=Math.ceil((size.x+2*pad)/cell),gh=Math.ceil((size.y+2*pad)/cell);
+   const grid=document.createElement('canvas');grid.width=gw;grid.height=gh;
+   const gc=grid.getContext('2d',{willReadFrequently:true});gc.setTransform(1/cell,0,0,1/cell,pad/cell,pad/cell);
+   trace(gc,width,'#000');
+   const alpha=gc.getImageData(0,0,gw,gh).data,values=new Float32Array(gw*gh);
+   for(let i=0;i<values.length;i++)values[i]=alpha[i*4+3];
+   boxBlur(values,gw,gh,Math.round(width*.7/cell));
+   ctx.beginPath();
+   // Outer rings only: enclosed gaps are filled, as before.
+   for(const [ring] of d3.contours().size([gw,gh]).thresholds([90])(values)[0].coordinates){ring.forEach(([x,y],i)=>i?ctx.lineTo(x*cell-pad,y*cell-pad):ctx.moveTo(x*cell-pad,y*cell-pad));ctx.closePath();}
+   ctx.fillStyle=o.fill||'rgba(0,132,255,.2)';ctx.fill();
+   ctx.setLineDash([6,4]);ctx.lineWidth=1.1;ctx.strokeStyle=o.outline||'#0084FF';ctx.stroke();ctx.setLineDash([]);
+   if(o.lines!==false&&m.getZoom()>=16)trace(ctx,1.2,'rgba(0,100,220,.38)');
   }
  });
  const dots=L.layerGroup().addTo(map);let roads=new WalkingCorridor().addTo(map);
- const range15=new WalkingCorridor({fill:'rgba(0,132,255,.22)',outline:'#0084FF'}).addTo(map),range10=new WalkingCorridor({fill:'rgba(0,100,220,.4)',outline:'#0064DC'}).addTo(map);
+ const range15=new WalkingCorridor({fill:'rgba(0,132,255,.12)',outline:'#0084FF',lines:false}).addTo(map),range10=new WalkingCorridor({fill:'rgba(0,100,220,.16)',outline:'#0064DC',lines:false}).addTo(map);
  const walkLayers=[roads,range15,range10];
  const medicalMarkers=L.layerGroup().addTo(map);
  let pin=null,markers=new Map();
@@ -323,9 +330,9 @@
   const band=speedBand(clampAge($('#age').value));
   if(!band){resetMedical('20세 미만의 보행속도 기준이 정해지지 않아 접근성을 계산하지 않아요.');$('#walkResult').textContent='기준 미정';$('#walkSummary').textContent='20세 미만은 보행속도 기준을 확정한 뒤 제공해요.';$('#walkDistance').textContent='—';status('20세 미만 보행권은 표시하지 않아요.');return;}
   const combined = walkMode === 'combined';
-  roads.options.fill = combined ? 'rgba(0,132,255,.16)' : 'rgba(0,132,255,.4)';
+  roads.options.fill = combined ? 'rgba(0,132,255,.1)' : 'rgba(0,132,255,.2)';
   $('#rangeLegend')?.remove();
-  if(combined) $('.legend').insertAdjacentHTML('beforeend','<p id="rangeLegend" class="range-legend"><span><i style="background:#0064dc"></i>10분</span><span><i style="background:#389fff"></i>15분</span><span><i style="background:#9bcfff"></i>20분</span></p>');
+  if(combined) $('.legend').insertAdjacentHTML('beforeend','<p id="rangeLegend" class="range-legend"><span><i style="background:rgba(0,100,220,.38);border:1px dashed #0064DC"></i>10분</span><span><i style="background:rgba(0,132,255,.22);border:1px dashed #0084FF"></i>15분</span><span><i style="background:rgba(0,132,255,.1);border:1px dashed #0084FF"></i>20분</span></p>');
   $('#walkResult').textContent=combined?'10·15·20분 통합':`${walkMinutes}분 보행권`;
   $('#walkDistance').textContent=`${Math.round(band.speed*walkMinutes*60).toLocaleString()}m`;
   if(!selected||!ready){$('#walkSummary').textContent='보행망을 준비하고 있어요.';return;}
