@@ -1,1 +1,1 @@
-[{"id":"med_a96a470b0887e30c7a41","name":"신진도약국","type":"약국","subtype":"약국","address":"충청남도 태안군 근흥면 신진부두길 78, (근흥면)","lon":126.136911,"lat":36.6791214,"departments":[]}]
+[{"id":"med_110a768f282042ba68e7","name":"근흥보건지소","type":"1차 의원","subtype":"보건지소","address":"충청남도 태안군 근흥면 근흥로 689-32, (근흥면)","lon":126.2284462,"lat":36.7153142,"departments":["내과"],"sourceGroup":"public","sourceDepartmentCount":1},{"id":"med_a96a470b0887e30c7a41","name":"신진도약국","type":"약국","subtype":"약국","address":"충청남도 태안군 근흥면 신진부두길 78, (근흥면)","lon":126.136911,"lat":36.6791214,"departments":[]}]

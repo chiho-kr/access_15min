@@ -1,5 +1,5 @@
 /* Preserve the prepared Seoul calculation; load other areas on demand. */
-importScripts('../vendor/proj4.js','walk-worker.js');
+importScripts('../vendor/proj4.js','walk-worker.js?v=expanded-medical-20261212');
 const seoulHandler=self.onmessage;
 proj4.defs('EPSG:5179','+proj=tmerc +lat_0=38 +lon_0=127.5 +k=0.9996 +x_0=1000000 +y_0=2000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
 const projection=proj4('EPSG:4326','EPSG:5179');
@@ -76,19 +76,19 @@ function regionalResult(graph,c,speed,minutes,conditions){
   intervals.sort((a,b)=>a[0]-b[0]);const merged=[];for(const r of intervals){const last=merged.at(-1);if(last&&r[0]<=last[1]+.001)last[1]=Math.max(last[1],r[1]);else merged.push([...r]);}
   for(const [lo,hi]of merged){if(hi<=lo)continue;const at=d=>[a.lon+(b.lon-a.lon)*d/e.length,a.lat+(b.lat-a.lat)*d/e.length];features.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[at(lo),at(hi)]}});roadLength+=hi-lo;}
  }
- const types=conditions.facilities||[],depts=conditions.departments||[],counts=Object.fromEntries(types.map(t=>[t,0])),items=[];
+ const reachable=[];
  for(let index=0;index<graph.facilities.length;index++){
-  const f=graph.facilities[index];if(!types.includes(f.type)||(f.type!=='약국'&&depts.length&&!depts.some(d=>f.departments.includes(d))))continue;
+  const f=graph.facilities[index];if(!['1차 의원','2차 병원','약국'].includes(f.type))continue;
   const e=graph.edges[f.edge];let distance=Math.min(dist[e.a]+f.position,dist[e.b]+e.length-f.position)+f.snap;
   if(f.edge===start.edge)distance=Math.min(distance,start.snap+Math.abs(start.position-f.position)+f.snap);
-  const time=distance/speed/60;if(time<=minutes+1e-7){counts[f.type]++;items.push({index,minutes:time,distance});}
+  const time=distance/speed/60;if(time<=minutes+1e-7){reachable.push({index,minutes:time,distance});}
  }
- items.sort((a,b)=>a.distance-b.distance);
- return {geojson:{type:'FeatureCollection',features},medical:{counts,items},facilities:graph.facilities,snap:start.snap,budget,reached,roadLength,
+
+ return {geojson:{type:'FeatureCollection',features},medical:medicalSelection(graph.facilities,reachable,conditions),facilities:graph.facilities,snap:start.snap,budget,reached,roadLength,
           networkSource:'OSM nationwide static tiles',networkRegion:graph.spec.key,medicalConnectionReview:graph.excluded};
 }
 self.onmessage=async({data})=>{
  if(data.type!=='calculate'||data.complex.networkMode==='seoul'){await seoulHandler({data});return;}
- try{progress(data.requestId,'선택한 단지 주변의 보행망을 확인하고 있어요.');const graph=await getRegion(data.complex,data.requestId);const result=regionalResult(graph,data.complex,data.speed,data.minutes,data.conditions||{});postMessage({type:'result',requestId:data.requestId,...result});}
+ try{progress(data.requestId,'선택한 단지 주변의 보행망을 확인하고 있어요.');const graph=await getRegion(data.complex,data.requestId);const result=regionalResult(graph,data.complex,data.speed,data.minutes,data.conditions||{});postMessage({type:'result',minutes:data.minutes,requestId:data.requestId,...result});}
  catch(e){postMessage({type:'error',requestId:data.requestId,message:e.name==='AbortError'?'지역 보행망 요청 시간이 초과됐어요. 잠시 후 이 조건으로 찾기를 다시 눌러주세요.':e.message});}
 };

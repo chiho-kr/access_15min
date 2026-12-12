@@ -1,3 +1,4 @@
+importScripts('medical-model.js?v=expanded-medical-20261212');
 // Distances are metres from projected OSM edge geometries; display coordinates WGS84.
 let manifest, links, lengths, offsets, geometry, adjacency, starts, cached,medicalFacilities=[];
 class Heap {
@@ -51,16 +52,13 @@ function facilityDistance(c,f,dist){
  return distance;
 }
 function reachableFacilities(c,dist,speed,minutes,conditions){
- const types=conditions?.facilities||[],departments=conditions?.departments||[];
- const counts=Object.fromEntries(types.map(t=>[t,0])),items=[];
+ const reachable=[];
  for(let index=0;index<medicalFacilities.length;index++){
-  const f=medicalFacilities[index];if(!types.includes(f.type))continue;
-  if(f.type!=='약국'&&departments.length&&!departments.some(d=>f.departments.includes(d)))continue;
+  const f=medicalFacilities[index];if(!['1차 의원','2차 병원','약국'].includes(f.type))continue;
   const distance=facilityDistance(c,f,dist),time=distance/speed/60;
-  if(time<=minutes+1e-7){counts[f.type]++;items.push({index,distance,minutes:time});}
+  if(time<=minutes+1e-7)reachable.push({index,distance,minutes:time});
  }
- items.sort((a,b)=>a.distance-b.distance);
- return {items,counts};
+ return medicalSelection(medicalFacilities,reachable,conditions);
 }
 function calculate(c,speed,minutes,conditions){
  const budget=speed*minutes*60;if(!(budget>0&&budget<=3000))throw Error('지원하는 보행거리 범위를 벗어났어요');
@@ -77,4 +75,4 @@ function calculate(c,speed,minutes,conditions){
  }
  return {geojson:{type:'FeatureCollection',features},budget,reached,roadLength,snap:c.snap,medical:reachableFacilities(c,dist,speed,minutes,conditions)};
 }
-self.onmessage=async({data})=>{try{if(data.type==='init')await init(data.facilities);else if(data.type==='calculate')postMessage({type:'result',requestId:data.requestId,...calculate(data.complex,data.speed,data.minutes,data.conditions)});}catch(e){postMessage({type:'error',requestId:data.requestId,message:e.message});}};
+self.onmessage=async({data})=>{try{if(data.type==='init')await init(data.facilities);else if(data.type==='calculate')postMessage({type:'result',minutes:data.minutes,requestId:data.requestId,...calculate(data.complex,data.speed,data.minutes,data.conditions)});}catch(e){postMessage({type:'error',requestId:data.requestId,message:e.message});}};

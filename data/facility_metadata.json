@@ -5,15 +5,14 @@
   "network_area": "Seoul + 3km buffer",
   "counts": {
     "source_rows": 105749,
-    "outside_current_medical_type_scope": 38658,
-    "missing_or_invalid_coordinates": 10,
-    "outside_network_area": 47529,
-    "connected_facilities": 19551,
-    "long_connection_review": 1
+    "scope_or_coordinate_excluded": 18546,
+    "outside_network_area": 61895,
+    "connected_facilities": 25304,
+    "long_connection_review": 4
   },
   "connected_types": {
-    "1차 의원": 12176,
-    "2차 병원": 485,
+    "1차 의원": 17865,
+    "2차 병원": 549,
     "3차 상급종합": 14,
     "약국": 6876
   },
@@ -27,7 +26,42 @@
     "약국": 6876
   },
   "review_threshold_m": 150,
-  "scope": "계열=의과, 차수=1/2/3; 계열=약국 separately. 치과/한방/보건/조산 excluded from current four UI types.",
+  "scope": "Existing medical/pharmacy plus dental and validated public facilities; see national/medical_expansion_audit.json",
   "departments_rule": "OR across selected departments for medical institutions; pharmacies do not require a department match.",
-  "note": "Source operating status not available; this is not real-time availability. Straight-line endpoint connectors are approximations."
+  "note": "Source operating status not available; this is not real-time availability. Straight-line endpoint connectors are approximations.",
+  "expansion": {
+    "version": "public-dental-20261212",
+    "withinSeoulBuffer": 5756,
+    "accepted": 5753,
+    "connectionReview": [
+      {
+        "id": "med_7727073af5c86253c94a",
+        "name": "1972삼대치과의원",
+        "subtype": "치과의원",
+        "snap": 191.048,
+        "reason": "connection_over_150m"
+      },
+      {
+        "id": "med_bbdcd2d9fe8353b9b2db",
+        "name": "굿나잇치과의원",
+        "subtype": "치과의원",
+        "snap": 191.048,
+        "reason": "connection_over_150m"
+      },
+      {
+        "id": "med_a449bda83c0042aa35ac",
+        "name": "참밝은미소치과의원",
+        "subtype": "치과의원",
+        "snap": 191.048,
+        "reason": "connection_over_150m"
+      }
+    ],
+    "bySubtype": {
+      "치과의원": 5672,
+      "치과병원": 64,
+      "보건소": 12,
+      "보건지소": 5
+    }
+  },
+  "baselineLongConnectionReview": 1
 }

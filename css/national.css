@@ -4,13 +4,110 @@
 
 /* Distinct, soft category colors. */
 .medical-counts>.tier-one{background:#edf7f2;border-color:#d5e9df}
-.medical-counts>.tier-two{background:#eef4fc;border-color:#d9e5f5}
+.medical-counts>.tier-two{background:#fffbe7;border-color:#eee4ab}
 .medical-counts>.tier-three{background:#f5effb;border-color:#e5d9f2}
 .medical-counts>.tier-pharmacy{background:#fff1f0;border-color:#f4deda}
-.medical-counts>.tier-one:hover{background:#e2f1e9}.medical-counts>.tier-two:hover{background:#e2edfc}.medical-counts>.tier-three:hover{background:#eee2f8}.medical-counts>.tier-pharmacy:hover{background:#ffe5e2}
+.medical-counts>.tier-one:hover{background:#e2f1e9}.medical-counts>.tier-two:hover{background:#fff5cb}.medical-counts>.tier-three:hover{background:#eee2f8}.medical-counts>.tier-pharmacy:hover{background:#ffe5e2}
 .detail-area-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px}
 .detail-area-line #houseArea{font-size:16px;font-weight:700;color:#39464a}
 .detail-top .property-meta{margin-top:9px;font-size:11px}
 .area-unit-toggle{border:0;background:#f4f6f6;color:#61716c;border-radius:5px;padding:4px 6px;font-size:10px;white-space:nowrap}
 .area-unit-toggle:hover{background:#e9eeee}
 .area-heading{flex-wrap:wrap;gap:5px}.area-heading .area-unit-toggle{margin-left:auto}.area-heading #area{width:100%;font-size:13px;text-align:right}
+
+.compare-dock button.tray-toggle{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;flex-shrink:0}
+.tray-chevron{display:block;transition:transform .2s}.compare-expanded .tray-chevron{transform:rotate(180deg)}
+#updateProfile{padding:7px 9px;font-size:11px;border:1px solid #ffcf91;background:#fff5e7;color:#ad6600;font-weight:650;white-space:nowrap}
+#updateProfile[hidden]{display:none}#updateProfile:disabled{opacity:.45;cursor:default}
+.walking-controls .segmented button{font-size:10px;padding:7px 1px}
+.range-legend{display:flex;gap:12px}.range-legend span{display:flex;align-items:center;gap:4px;font-size:10px}.range-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.modal-card{max-width:calc(100vw - 50px);max-height:85vh;overflow:auto}
+
+/* One category palette across map markers, list dots and the legend. */
+.tier-one{--facility-color:#27B681}.tier-two{--facility-color:#FFCC00}.tier-three{--facility-color:#9955D4}.tier-pharmacy{--facility-color:#ED6F9E}
+.medical-map-icon,.med-key,.real-medical-icon{background:var(--facility-color,#8CCCB1)}
+.facility-legend{display:grid!important;grid-template-columns:1fr 1fr;gap:7px 12px!important}
+.facility-legend>span{display:flex;align-items:center;gap:5px;white-space:nowrap}.facility-legend .med-key{margin:0}
+
+#modal>.modal-card{width:1200px;max-width:calc(100vw - 48px)}
+#modal table{table-layout:auto;min-width:1120px;width:100%;margin:0}#modal th,#modal td{overflow-wrap:normal;word-break:keep-all;white-space:nowrap;line-height:1.5;padding:15px 12px}
+#modal th:first-child{width:240px;min-width:240px}
+.compare-limit-dialog{width:360px;max-width:calc(100vw - 40px);padding:25px;border:1px solid #e7e9e5;border-radius:14px;color:#252a2e;box-shadow:0 15px 60px #0002}
+.compare-limit-dialog::backdrop{background:#26312e55;backdrop-filter:blur(2px)}
+.compare-limit-dialog h2{font-size:17px;margin:0 0 12px}.compare-limit-dialog p{font-size:12px;line-height:1.7;color:#7c8389;margin:0 0 20px}
+.compare-limit-dialog button{display:block;margin-left:auto;background:#ff9000;color:#fff;border:0;padding:9px 23px;font-weight:700}
+
+.comparison-table-scroll{overflow-x:auto;margin:24px 0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}#modal td,#modal thead th:not(:first-child){min-width:176px}
+
+#modal .modal-card td:last-child{color:inherit;background:transparent}
+
+.walk-analysis-details .walking-result .real-limit{margin-top:16px;margin-bottom:0}
+.medical .warning{font-size:12px;line-height:1.75;padding:12px}
+.nav .nav-action{height:100%;display:flex;align-items:center;font-weight:650;color:#8b9094;border:0;border-radius:0;background:none;padding:0;white-space:nowrap}
+.nav .nav-action.active{color:var(--ink);border-bottom:3px solid var(--orange);padding-top:3px}
+.favorite-house{border:0;background:none;padding:3px;color:#8c999e;display:flex;align-items:center;justify-content:center}
+.favorite-house[aria-pressed="true"]{color:#ed6f9e}.favorite-house[aria-pressed="true"] .icon{fill:#ed6f9e}
+.workspace[hidden],.favorites-view[hidden]{display:none}
+.favorites-view{height:calc(100vh - 104px);overflow:auto;background:#f7f8f7;padding:36px max(32px,calc((100vw - 1120px)/2))}
+.favorites-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.favorites-heading h1{font-size:26px;margin:0 0 9px}.favorites-heading p,.favorites-heading>span{color:#84908b;font-size:13px;margin:0}
+.favorites-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.favorite-card{position:relative;background:white;border:1px solid #e5eae6;border-radius:12px;padding:20px}
+.favorite-open{display:flex;flex-direction:column;gap:9px;width:100%;border:0;text-align:left;padding:0 30px 0 0;background:none;border-radius:0}
+.favorite-open strong{font-size:17px}.favorite-open span{font-size:12px;color:#8a9590;line-height:1.5}.favorite-open b{font-size:20px;margin-top:8px}.favorite-open small{font-size:11px;color:#8a9590}
+.favorite-remove{position:absolute;right:17px;top:17px;border:0;background:none;color:#ed6f9e;font-size:23px;padding:0}
+.favorites-empty{grid-column:1/-1;text-align:center;padding:80px 20px;border:1px dashed #dce4df;border-radius:12px;color:#8a9590;line-height:2;font-size:14px}
+
+.favorite-house[aria-pressed="true"]{color:#FF9000}
+.favorite-house[aria-pressed="true"] .icon{fill:#FF9000;stroke:#FF9000;color:#FF9000}
+.favorite-remove{color:#FF9000}
+
+.favorites-compare-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:14px;color:#687973}
+#compareFavorites{background:#FF9000;color:#fff;border:1px solid #FF9000;border-radius:8px;padding:11px 20px;font-weight:700}
+#compareFavorites:disabled{background:#e7ebe8;border-color:#e7ebe8;color:#99a29d;cursor:default}
+.favorite-compare-select{display:flex;align-items:center;gap:7px;width:fit-content;margin-bottom:16px;font-size:13px;color:#687973;cursor:pointer}
+.favorite-compare-select input{width:17px;height:17px;accent-color:#FF9000;margin:0}
+.favorite-card.is-comparing{border-color:#FF9000;box-shadow:0 0 0 1px #FF9000}
+.favorites-heading h1{margin-bottom:0}
+
+.favorite-compare-select input{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:1px solid #bac5bf;border-radius:5px;background:#fff;display:grid;place-content:center;flex-shrink:0;cursor:pointer}
+.favorite-compare-select input:checked{background:#FF9000;border-color:#FF9000}
+.favorite-compare-select input:checked::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+.favorite-compare-select input:focus-visible{outline:2px solid #FF9000;outline-offset:3px}
+
+.favorite-remove{padding:3px;display:flex;align-items:center;justify-content:center}
+.favorite-remove .house-heart{width:17px;height:17px;color:#FF9000;fill:#FF9000;stroke:#FF9000}
+
+.medical-selection-note{font-size:11px;line-height:1.65;color:#84908b;margin:9px 0 0}
+.tertiary-access{margin-top:16px;padding:13px 15px;background:#f7f2fc;border:1px solid #e4d7f1;border-radius:9px;display:flex;flex-direction:column;gap:7px}
+.tertiary-access span{font-size:12px;color:#6f5b85}.tertiary-access b{font-size:17px;color:#4f3c64}.tertiary-access small{font-size:11px;line-height:1.6;color:#8a7f95}
+
+.tertiary-access.is-unavailable{background:#f3f3f3;border-color:#dedede}
+.tertiary-access.is-unavailable span{color:#777}.tertiary-access.is-unavailable b{color:#666}.tertiary-access.is-unavailable small{color:#888}
+
+.emergency-nearest{margin-top:7px;padding-top:13px;border-top:1px solid #e4d7f1;display:flex;flex-direction:column;gap:7px}
+.emergency-nearest-result{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tertiary-access .emergency-nearest-result strong{font-size:14px;line-height:1.6;overflow-wrap:anywhere;color:inherit}
+.tertiary-access .emergency-nearest-result b{font-size:16px;white-space:nowrap}
+.tertiary-access.is-unavailable .emergency-nearest{border-color:#dedede;color:#666}
+.tertiary-access .emergency-estimate-note{font-size:10px}
+
+.emergency-nearest-result{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:24px;align-items:start}
+.tertiary-access .emergency-nearest-result strong{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.tertiary-access .emergency-nearest-result b{flex-shrink:0;line-height:1.6}
+
+.medical-counts>.medical-category.driving-category{background:#f4edfc;border-color:#dfcff0}
+.medical-counts>.driving-category b{color:#694391}
+.driving-role-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.driving-role-badges i{font-style:normal;font-size:10px;line-height:1.6;padding:1px 5px;border-radius:4px;background:#f1e7fa;color:#78529d;border:1px solid #e2d2ef}
+.driving-medical-time{color:#78529d}.real-medical-time .driving-mode-label{display:block;margin:2px 0 0;text-align:right;color:#94859f}
+
+#modal .modal-card td.compare-availability-positive{position:relative;z-index:1;background:#fffcf7;border:1px solid #ffdfb5;border-radius:0;color:inherit;box-shadow:none;outline:1px solid #ffdfb5;outline-offset:-.5px}
+
+#modal .modal-card thead th:not(:first-child),#modal .modal-card tbody td{text-indent:6px}
+
+.search-result-status{margin:0 0 9px;font-size:12px;line-height:1.5;font-weight:650;color:#53746b;text-align:center}
+.search-result-status[hidden]{display:none}
+
+.detail.no-search-results>section,.detail.no-search-results>.score-method{display:none}
+.empty-search-detail{padding:32px 22px;color:#7c8782;font-size:13px;line-height:1.8}.empty-search-detail[hidden]{display:none}
+.unit-label small{font-size:10px;font-weight:400;color:#929a95;margin-left:5px}

@@ -16,17 +16,17 @@ const SPEED_BANDS = [
 function speedBand(age) { return SPEED_BANDS.find(b => age >= b.min) || null; }
 
 /* ---------- 선택 항목 ---------- */
-const FACILITY_NAMES = ['1차 의원', '2차 병원', '3차 상급종합', '약국'];
-const DEPT_OPTIONS = ['내과', '가정의학과', '소아청소년과', '정형외과', '이비인후과', '산부인과', '안과', '피부과', '신경과', '정신건강의학과', '비뇨의학과', '재활의학과'];
-// 우선순위는 선택한 의료시설·진료과목과 일대일로 연동한다. 점수 결합 산식은 별도로 확정한다.
+const FACILITY_NAMES = ['1차 의원', '2차 병원'];
+const DEPT_OPTIONS = ['내과', '가정의학과', '소아청소년과', '정형외과', '이비인후과', '산부인과', '안과', '피부과', '신경과', '정신건강의학과', '비뇨의학과', '재활의학과', '치과'];
+// 진료과목과 약국만 순위를 갖는다. 시설 종류는 검색·표시 필터이며 점수 차등 가중치가 아니다.
 
 const DEFAULT_CONDITIONS = {
   region: '', regionUnset: true,
   budget: 6, areaMin: 59, areaMax: 84,
   age: 54, walkMinutes: 15,
   facilities: [...FACILITY_NAMES],
-  departments: ['내과'],
-  priorities: ['2차 병원', '3차 상급종합병원', '내과', '약국']
+  departments: ['내과'], includePharmacy: true,
+  priorities: ['내과', '약국']
 };
 
 /* ---------- 가상 주택 데이터 ---------- */
@@ -37,9 +37,9 @@ const houses = {
 };
 
 /* ---------- 상태 ---------- */
-let currentHouse = 'C', walkMinutes = 15, regionUnset = true, departments = [], addingDept = false;
+let currentHouse = 'C', walkMinutes = 15, regionUnset = true, departments = [], addingDept = false, includePharmacy = true;
 let selectedHouses = ['A', 'B', 'C'];
-let activeProfileId = null;
+let activeProfileId = null, profileDirty = false, walkMode = 'single';
 
 function grade(n) { return n >= 85 ? 'A' : n >= 70 ? 'B' : n >= 55 ? 'C' : 'D'; }   // 등급 구간은 설명용 가정
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -54,9 +54,9 @@ function getConditions() {
     areaMin: +$('#areaMin').value,
     areaMax: +$('#areaMax').value,
     age: clampAge($('#age').value),
-    walkMinutes,
+    walkMinutes, walkMode,
     facilities: $$('.facilities .chip').filter(b => b.classList.contains('on')).map(b => b.dataset.facility),
-    departments: [...departments],
+    departments: [...departments], includePharmacy,
     priorities: $$('.priority-item').map(row => row.dataset.priority)
   };
 }
@@ -69,10 +69,13 @@ function applyConditions(c) {
   $('#areaMin').value = d.areaMin;
   $('#areaMax').value = d.areaMax;
   $('#age').value = d.age;
+  walkMode = d.walkMode === 'combined' ? 'combined' : 'single';
   walkMinutes = [10, 15, 20].includes(d.walkMinutes) ? d.walkMinutes : 15;
-  $$('#time button').forEach(b => b.classList.toggle('on', parseInt(b.textContent) === walkMinutes));
-  $$('.facilities .chip').forEach(b => b.classList.toggle('on', d.facilities.includes(b.dataset.facility)));
-  departments = [...d.departments];
+  if (walkMode === 'combined') walkMinutes = 20;
+  $$('#time button').forEach(b => b.classList.toggle('on', walkMode === 'combined' ? !!b.dataset.combined : !b.dataset.combined && parseInt(b.textContent) === walkMinutes));
+  $$('.facilities .chip').forEach(b => {const on=d.facilities.includes(b.dataset.facility);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  departments = [...new Set(d.departments.filter(value => DEPT_OPTIONS.includes(value)))];
+  includePharmacy = typeof c?.includePharmacy === 'boolean' ? c.includePharmacy : Array.isArray(c?.facilities) ? c.facilities.includes('약국') : DEFAULT_CONDITIONS.includePharmacy;
   addingDept = false;
   updateSliders();
   updateRegionUI();
@@ -83,7 +86,7 @@ function applyConditions(c) {
 }
 
 function markDirty() {
-  if (activeProfileId) { activeProfileId = null; renderProfiles(); }
+  if (activeProfileId) { profileDirty = true; renderProfiles(); }
 }
 
 /* ---------- 지역 ---------- */
@@ -153,7 +156,8 @@ $('#age').onchange = () => { $('#age').value = clampAge($('#age').value); update
 $$('#time button').forEach(b => b.onclick = () => {
   $$('#time button').forEach(x => x.classList.remove('on'));
   b.classList.add('on');
-  walkMinutes = parseInt(b.textContent);
+  walkMode = b.dataset.combined ? 'combined' : 'single';
+  walkMinutes = walkMode === 'combined' ? 20 : parseInt(b.textContent);
   updateWalking(); markDirty();
 });
 
@@ -170,7 +174,8 @@ function renderDepartments() {
   let adder = '';
   if (addingDept && left.length) adder = `<select class="dept-select" id="deptSelect" aria-label="추가할 진료과목"><option value="">진료과목 선택</option>${left.map(o => `<option>${o}</option>`).join('')}</select>`;
   else if (left.length) adder = '<button type="button" class="chip add-dept" id="addDept">+ 진료과목 추가</button>';
-  $('#departments').innerHTML = chips + adder;
+  $('#departments').innerHTML = chips + `<button type="button" class="chip${includePharmacy ? ' on' : ''}" id="pharmacyPriority" aria-pressed="${includePharmacy}">${includePharmacy ? '✓ ' : ''}약국</button>` + adder;
+  $('#pharmacyPriority').onclick = () => { includePharmacy = !includePharmacy; renderDepartments(); syncMedicalPriorities(); };
   $$('.remove-dept').forEach(b => b.onclick = () => { departments = departments.filter(d => d !== b.dataset.dept); renderDepartments(); syncMedicalPriorities(); });
   const add = $('#addDept');
   if (add) add.onclick = () => { addingDept = true; renderDepartments(); $('#deptSelect').focus(); };
@@ -195,11 +200,11 @@ function syncMedicalPriorities() {
   markDirty();
 }
 function renderPriorities(values = []) {
-  const priorityOptions = [...new Set([...getFacilityNames(), ...departments])];
+  const priorityOptions = [...new Set([...departments, ...(includePharmacy ? ['약국'] : [])])];
   const previous = (Array.isArray(values) ? values : []).map(value => value === '3차 상급종합병원' ? '3차 상급종합' : value);
   values = [...new Set([...previous.filter(value => priorityOptions.includes(value)), ...priorityOptions])];
   $('#priorityList').innerHTML = values.map(value => `<li class="priority-item" data-priority="${escapeHtml(value)}"><button class="drag-handle" title="드래그 또는 위아래 방향키로 이동">⠿</button><span class="rank-number"></span><span class="priority-name">${escapeHtml(value)}</span></li>`).join('');
-  if (!values.length) $('#priorityList').innerHTML = '<li class="priority-empty">의료시설이나 진료과목을 선택하면 우선순위가 표시돼요.</li>';
+  if (!values.length) $('#priorityList').innerHTML = '<li class="priority-empty">진료과목이나 약국을 선택하면 우선순위가 표시돼요.</li>';
   renumber();
   $$('.drag-handle').forEach(handle => {
     handle.onpointerdown = e => {
@@ -265,7 +270,7 @@ function showHouse(h) {
     if (p.dataset.house === h) p.insertAdjacentHTML('beforeend', '<small>' + d.name.replace(' 아파트', '') + ' · 선택한 주택</small>');
   });
 }
-function getFacilityNames() { return $$('.facilities .chip').filter(b => b.classList.contains('on')).map(b => b.dataset.facility); }
+function getFacilityNames() { return [...$$('.facilities .chip').filter(b => b.classList.contains('on')).map(b => b.dataset.facility), ...(includePharmacy ? ['약국'] : [])]; }
 $$('[data-house]').forEach(b => b.onclick = () => showHouse(b.dataset.house));
 
 /* ---------- 비교 목록 ---------- */
@@ -321,6 +326,9 @@ function storeProfiles(list) {
 function renderProfiles() {
   const list = loadProfiles();
   $('.profile-bar-label').hidden = list.length === 0;
+  $('#updateProfile').hidden = !activeProfileId;
+  $('#updateProfile').disabled = !profileDirty;
+  $('#updateProfile').title = activeProfileId ? '선택한 프로필을 현재 조건으로 업데이트' : '';
   $('#profileList').innerHTML = list.length ? list.map(p => p.id === pendingDeleteId
     ? `<span class="profile-chip confirming"><span class="confirm-text">‘${escapeHtml(p.name)}’ 삭제할까요?</span><button type="button" class="confirm-delete" data-id="${p.id}">삭제</button><button type="button" class="cancel-delete">취소</button></span>`
     : `<span class="profile-chip${p.id === activeProfileId ? ' active' : ''}"><button type="button" class="load-profile" data-id="${p.id}" title="이 프로필의 조건 불러오기">${escapeHtml(p.name)}</button><button type="button" class="delete-profile" data-id="${p.id}" aria-label="${escapeHtml(p.name)} 프로필 삭제">×</button></span>`
@@ -330,12 +338,21 @@ function renderProfiles() {
   $$('.confirm-delete').forEach(b => b.onclick = () => deleteProfile(b.dataset.id));
   $$('.cancel-delete').forEach(b => b.onclick = () => { pendingDeleteId = null; renderProfiles(); });
 }
+$('#updateProfile').onclick = () => {
+  const list = loadProfiles(), profile = list.find(p => p.id === activeProfileId);
+  if (!profile || !profileDirty) return;
+  profile.conditions = getConditions();
+  profile.savedAt = new Date().toISOString();
+  if (!storeProfiles(list)) return;
+  profileDirty = false; renderProfiles();
+  notify(`‘${profile.name}’ 프로필을 현재 조건으로 업데이트했어요.`);
+};
 let pendingDeleteId = null;
 function loadProfile(id) {
   const p = loadProfiles().find(x => x.id === id);
   if (!p) return;
   applyConditions(p.conditions);
-  activeProfileId = id;
+  activeProfileId = id; profileDirty = false;
   renderProfiles();
   notify(`‘${p.name}’ 조건을 불러왔어요. 저장한 탐색 조건을 적용했어요.`);
 }
@@ -364,7 +381,7 @@ function confirmProfile() {
   if (existing) { existing.conditions = conditions; existing.savedAt = new Date().toISOString(); id = existing.id; }
   else { id = Date.now().toString(36); list.push({ id, name, savedAt: new Date().toISOString(), conditions }); }
   if (!storeProfiles(list)) return;
-  activeProfileId = id;
+  activeProfileId = id; profileDirty = false;
   renderProfiles();
   closeProfileModal();
   notify(existing ? `‘${name}’ 프로필을 지금 조건으로 바꿨어요.` : `‘${name}’ 프로필을 저장했어요.`);
