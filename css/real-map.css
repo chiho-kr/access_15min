@@ -16,7 +16,7 @@
 .walk-analysis-details .walk-metrics b{font-size:14px}
 
 .walking-corridor{position:absolute;pointer-events:none;filter:none;box-shadow:none;z-index:1}
-.road-key{height:12px;background:rgba(0,132,255,.4);border:2px solid #0084FF;opacity:1}
+.road-key{height:12px;background:rgba(0,132,255,.2);border:1px dashed #0084FF;opacity:1}
 
 .dot-key{width:14px;height:14px;flex-shrink:0}
 

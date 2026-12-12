@@ -47,6 +47,7 @@ Geofabrik: https://download.geofabrik.de/asia/south-korea.html
 구·군 라벨 위치: `data/gu_gun_labels.json` (2026-12-08 OSM 행정 경계 기준 구 109개·군 82개). 행정구역이 바뀌면 직접 갱신해야 합니다.
 Leaflet 1.9.4 (BSD-2-Clause): https://leafletjs.com/
 MapLibre GL JS 5.24.1, maplibre-gl-leaflet 0.1.4: jsDelivr CDN에서 불러옵니다. https://maplibre.org/
+d3-array 3.2.4, d3-contour 4.0.2 (ISC): 도달 범위 윤곽선 계산용, jsDelivr CDN에서 불러옵니다. https://d3js.org/
 Proj4js 2.12.1: vendor/proj4-LICENSE.md
 
 
