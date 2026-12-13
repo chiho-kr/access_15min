@@ -117,3 +117,12 @@
 .common-medical-score{margin:12px 0 0;padding-top:10px;border-top:1px solid #f0e4d3;color:#796c58;font-size:11px;line-height:1.5}
 
 .common-medical-rank{margin:5px 0 0;color:#8c7c67;font-size:11px;line-height:1.6;word-break:keep-all}
+
+/* Personal-fit badge colors. Keep card size, typography and map styles intact. */
+.score-box:not(.score-pending) .score-letter[data-fit]{color:#fff}
+.score-box:not(.score-pending) .score-letter[data-fit="fit"]{background:#FF9000}
+.score-box:not(.score-pending) .score-letter[data-fit="moderate"]{background:#E9BC4A}
+.score-box:not(.score-pending) .score-letter[data-fit="below"]{background:#F08E7E}
+
+.common-medical-rank strong{font-weight:700;color:#D67A00}
+.score-letter .fit-face{display:block;width:36px;height:36px;flex-shrink:0}

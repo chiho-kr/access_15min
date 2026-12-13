@@ -73,9 +73,23 @@ function medicalCommonRanks(complexes,conditions,index,data,groups){
  }
  return ranks;
 }
-function medicalCommonRankText(info){
+function medicalCommonRankText(info,compact=false){
  if(!info)return '행정동 내 순위 · 비교 자료 확인 필요';
- if(info.count<2)return `${info.name} · 비교 단지 1개로 순위 제공 안 함`;
+ const name=compact?info.name.trim().split(/\s+/).pop():info.name;
+ if(info.count<2)return `${name} · 비교 단지 1개로 순위 제공 안 함`;
  const percent=Math.min(100,Math.max(.1,Math.ceil(info.upperPercent*10-1e-9)/10));
+ if(compact)return `${name} 내 상위 ${percent}%`;
  return `${info.name} 내 상위 ${percent}% · ${info.count}개 단지 기준${info.ties>1?' · 동점 포함':''}`;
+}
+// Categories use the same one-decimal value displayed beside the badge.
+function medicalFitCategory(score){
+ if(!Number.isFinite(score))return null;
+ const displayed=Math.round(score*10)/10;
+ return displayed>=80?{key:'fit',label:'적합'}:displayed>=60?{key:'moderate',label:'보통'}:{key:'below',label:'미달'};
+}
+
+function medicalFitFace(key){
+ const mouths={fit:'M9 21 Q16 28 23 21',moderate:'M10 23 H22',below:'M9 25 Q16 18 23 25'};
+ if(!mouths[key])return '';
+ return `<svg class="fit-face" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="10.5" cy="12" r="2" fill="currentColor"/><circle cx="21.5" cy="12" r="2" fill="currentColor"/><path d="${mouths[key]}" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`;
 }

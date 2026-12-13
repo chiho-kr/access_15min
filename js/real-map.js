@@ -4,7 +4,7 @@
  let complexes=[],byId=new Map(),selected=null,selectedPrice=null,visible=[],ready=false,requestId=0,debounce,facilities=[],medicalResult=null,listLimit=10,medicalCategory=null;
  const worker=new Worker('./js/national-worker.js?v=repo-map-k2-20261213');
  let medicalAccess=null,medicalReviewCount=0,searchWarning='';
- let scoreIndex=null,scoreData=null,allComplexes=[],regionRows=new Map(),scoreCache=new Map(),scoreRanks=new Map(),scoreKey='',rankGroups=null,commonRanks=new Map(),commonRankKey='';
+ let scoreIndex=null,scoreData=null,allComplexes=[],regionRows=new Map(),scoreCache=new Map(),scoreKey='',rankGroups=null,commonRanks=new Map(),commonRankKey='';
  let catalog=null,provinceId='r00',provinceName='서울특별시',regionLoadId=0,seoulFacilities=[],overviewPending=false;
  const map=L.map('realMap',{zoomControl:false,preferCanvas:true,maxZoom:19}).setView([37.558,126.995],12);
  // CARTO Positron (OSM 기반 벡터 배경). 이름 라벨은 한글로 표시한다.
@@ -251,7 +251,7 @@
   if(!scoreIndex||!scoreData)return;
   const conditions=getConditions(),speed=speedBand(clampAge(conditions.age))?.speed;
   const key=JSON.stringify([medicalScoreOptions(conditions),speed,conditions.walkMinutes,conditions.walkMode]);
-  if(key===scoreKey)return;scoreKey=key;scoreCache=new Map();scoreRanks=new Map();
+  if(key===scoreKey)return;scoreKey=key;scoreCache=new Map();
   for(const c of allComplexes)scoreCache.set(c.id,indexedMedicalScore(c.id,conditions,speed,scoreIndex,scoreData));
  }
  function scoreFor(c){return scoreCache.get(c.id)||{status:'loading',total:null,perDepartment:[]};}
@@ -259,7 +259,11 @@
  function renderScore(){
   if(!selected)return;refreshScores();const result=scoreFor(selected),known=result.total!=null;
   const box=$('.score-box');box.classList.toggle('score-pending',!known);
-  $('.score-letter').textContent='점수';$('.score-letter').style.fontSize='15px';
+  const category=medicalFitCategory(result.total),badge=$('.score-letter');
+  badge.innerHTML=category?medicalFitFace(category.key):'—';
+  if(category)badge.dataset.fit=category.key;else delete badge.dataset.fit;
+  badge.setAttribute('aria-label',category?`맞춤 적합도 ${category.label}`:'맞춤 적합도 계산 전');
+  badge.title='맞춤 적합도 표시 점수 기준 · 적합 80점 이상 / 보통 60점 이상 80점 미만 / 미달 60점 미만';
   $('.score-value b').textContent=known?result.total.toFixed(1):'—';
   $('.score-description').textContent='내 조건 기준 맞춤 적합도';
   $$('.score-meter i').forEach((bar,i)=>{bar.classList.toggle('off',!known||result.total<(i+1)*10);});
@@ -272,8 +276,12 @@
   const rankKey=String(minutes);
   if(rankKey!==commonRankKey){commonRanks=medicalCommonRanks(allComplexes,getConditions(),scoreIndex,scoreData,rankGroups);commonRankKey=rankKey;}
   let rankRow=$('#commonMedicalRank');if(!rankRow){rankRow=document.createElement('p');rankRow.id='commonMedicalRank';rankRow.className='common-medical-rank';commonRow.after(rankRow);}
-  rankRow.textContent=medicalCommonRankText(commonRanks.get(selected.id));
-  rankRow.title='같은 행정동의 점수 계산 가능한 전체 분석 단지를 비교해요. 예산·면적·진료과목 선택과 무관하며, 선택 보행시간의 공통 의료점수 기준이에요. 동점은 같은 비율로 표시하며 동점 단지를 모두 포함해요. 2025년 실거래가 있는 분석 단지 기준 · 행정동 경계 2026.07';
+  const rankInfo=commonRanks.get(selected.id);
+  if(rankInfo&&rankInfo.count>=2){
+   const percent=Math.min(100,Math.max(.1,Math.ceil(rankInfo.upperPercent*10-1e-9)/10));
+   rankRow.innerHTML=`같은 행정동 내 <strong>상위 ${percent}%</strong>입니다`;
+  }else rankRow.textContent=medicalCommonRankText(rankInfo);
+  rankRow.title=(rankInfo?`${rankInfo.name} · ${rankInfo.count}개 단지 기준${rankInfo.ties>1?' · 동점 포함':''}\n`:'')+'같은 행정동의 점수 계산 가능한 전체 분석 단지를 비교해요. 예산·면적·진료과목 선택과 무관하며, 선택 보행시간의 공통 의료점수 기준이에요. 동점은 같은 비율로 표시하며 동점 단지를 모두 포함해요. 2025년 실거래가 있는 분석 단지 기준 · 행정동 경계 2026.07';
   let detail=$('#scoreBreakdown');if(!detail){detail=document.createElement('details');detail.id='scoreBreakdown';detail.className='score-breakdown';box.append(detail);}
   detail.hidden=!known;detail.innerHTML='<summary>과목별 점수와 가중치</summary>'+result.perDepartment.map(d=>`<p><span>${escapeHtml(d.department)} <small>${(d.weight*100).toFixed(1)}%</small></span><b>${d.score.toFixed(1)}점</b></p>`).join('');
  }
@@ -347,8 +355,6 @@
   select.onchange=()=>{selectedPrice=c.prices[Number(select.value)];renderDetail();};
   $('#snapDistance').textContent=Number.isFinite(c.snap)?`${c.snap.toFixed(1)}m`:'연결 확인 중';
   $('#addCompare').textContent=selectedHouses.includes(c.id)?'비교 목록에 담긴 단지':'비교 목록에 담기';
-  let review=$('#identityNote');if(!review){review=document.createElement('p');review.id='identityNote';review.className='transaction';$('.detail-top').append(review);}
-  review.textContent=c.identityReview?'주소·단지명에 따른 단지 식별 점검 대상이에요.':'';
  }
  function selectComplex(id,pan){
   const c=byId.get(id);if(!c)return;selected=c;currentHouse=id;selectedPrice=null;renderDetail();
@@ -440,7 +446,7 @@
   $('#comparePersona').textContent='2025년 동일 단지·전용면적별 실거래 중앙값';
   $('.modal-card h2').textContent='선택한 단지 한 눈에 보기';
   $('.modal-card thead tr').innerHTML='<th>비교 기준</th>'+list.map(c=>'<th>'+escapeHtml(c.name)+'</th>').join('');
-  const rows=[['시군구',...list.map(comparisonRegion)],['대표 전용면적',...list.map(c=>{const area=primaryPrice(c)?.area;return area==null?'—':`${area}㎡ (${(Number(area)/3.305785).toFixed(1)}평)`;})],['실거래 중앙값',...list.map(c=>money(primaryPrice(c).median))],['전용면적 평당 중앙값',...list.map(c=>{const p=primaryPrice(c);return p&&Number.isFinite(p.median)&&p.area>0?Math.round(p.median*3.305785/p.area).toLocaleString('ko-KR')+'만 원/평':'—';})],['집계 건수',...list.map(c=>primaryPrice(c).count+'건')],['건축연도',...list.map(c=>c.builtYears?`${c.builtYears}년`:'정보 없음')],['공통 의료점수',...list.map(c=>{const common=indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData);return common.total==null?'계산 자료 확인 필요':common.total.toFixed(1)+'점';})],['맞춤 적합도',...list.map(c=>scoreText(c))],['의료 접근성 · 행정동 내 상위 비율',...list.map(c=>medicalCommonRankText(commonRanks.get(c.id)))],['3차 병원 · 차량 30분 내(추정)',...list.map(c=>tertiaryText(c))]];
+  const rows=[['시군구',...list.map(comparisonRegion)],['대표 전용면적',...list.map(c=>{const area=primaryPrice(c)?.area;return area==null?'—':`${area}㎡ (${(Number(area)/3.305785).toFixed(1)}평)`;})],['실거래 중앙값',...list.map(c=>money(primaryPrice(c).median))],['전용면적 평당 중앙값',...list.map(c=>{const p=primaryPrice(c);return p&&Number.isFinite(p.median)&&p.area>0?Math.round(p.median*3.305785/p.area).toLocaleString('ko-KR')+'만 원/평':'—';})],['집계 건수',...list.map(c=>primaryPrice(c).count+'건')],['건축연도',...list.map(c=>c.builtYears?`${c.builtYears}년`:'정보 없음')],['공통 의료점수',...list.map(c=>{const common=indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData);return common.total==null?'계산 자료 확인 필요':common.total.toFixed(1)+'점';})],['맞춤 적합도',...list.map(c=>scoreText(c))],['의료 접근성 · 행정동 내 상위 비율',...list.map(c=>medicalCommonRankText(commonRanks.get(c.id),true))],['3차 병원 · 차량 30분 내(추정)',...list.map(c=>tertiaryText(c))]];
   refreshScores();const knownScores=list.map(c=>scoreFor(c).total).filter(Number.isFinite),best=knownScores.length?Math.max(...knownScores):null;
   const commonScores=list.map(c=>indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData).total),knownCommon=commonScores.filter(Number.isFinite),bestCommon=knownCommon.length?Math.max(...knownCommon):null;
   $('#compareBody').innerHTML=rows.map(row=>'<tr>'+row.map((value,i)=>{
