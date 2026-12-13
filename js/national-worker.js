@@ -1,5 +1,5 @@
 /* Preserve the prepared Seoul calculation; load other areas on demand. */
-importScripts('../vendor/proj4.js','walk-worker.js?v=expanded-medical-20261212');
+importScripts('../vendor/proj4.js','walk-worker.js?v=two-part-k2-20261213');
 const seoulHandler=self.onmessage;
 proj4.defs('EPSG:5179','+proj=tmerc +lat_0=38 +lon_0=127.5 +k=0.9996 +x_0=1000000 +y_0=2000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
 const projection=proj4('EPSG:4326','EPSG:5179');

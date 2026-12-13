@@ -1,9 +1,10 @@
 /* Real apartment locations, 2025 area-specific transaction medians, OSM walk reachability.
-   Medical scores and rankings are deliberately not calculated before their formula is agreed. */
+   Medical scores use nearest access 70% + additional choices 30%, k=2, q=.8. */
 (async function(){
  let complexes=[],byId=new Map(),selected=null,selectedPrice=null,visible=[],ready=false,requestId=0,debounce,facilities=[],medicalResult=null,listLimit=10,medicalCategory=null;
- const worker=new Worker('./js/national-worker.js?v=expanded-medical-20261212');
+ const worker=new Worker('./js/national-worker.js?v=repo-map-k2-20261213');
  let medicalAccess=null,medicalReviewCount=0,searchWarning='';
+ let scoreIndex=null,scoreData=null,allComplexes=[],regionRows=new Map(),scoreCache=new Map(),scoreRanks=new Map(),scoreKey='';
  let catalog=null,provinceId='r00',provinceName='서울특별시',regionLoadId=0,seoulFacilities=[],overviewPending=false;
  const map=L.map('realMap',{zoomControl:false,preferCanvas:true,maxZoom:19}).setView([37.558,126.995],12);
  // CARTO Positron (OSM 기반 벡터 배경). 이름 라벨은 한글로 표시한다.
@@ -80,9 +81,9 @@
  const status=(text)=>$('#viewDescription').textContent=text;
  const money=n=>{const e=Math.floor(n/10000),m=n-e*10000;return(e?e+'억 ':'')+(m?m.toLocaleString('ko-KR',{maximumFractionDigits:1})+'만':'')+' 원';};
  const clearWalk=()=>{walkLayers.forEach(layer=>layer.clearLayers());medicalMarkers.clearLayers();medicalResult=null;};
- $('.score-section').innerHTML='<div class="score-box score-pending"><div class="score-main"><span class="score-letter" aria-label="등급 미산정">—</span><div><div class="score-value"><b>—</b><span> / 100점</span></div><div class="score-description" id="scoreDesc">내 조건 기준 맞춤 적합도</div></div></div><div class="score-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="score-foot"><span>점수 산식 확정 후 제공해요</span><span>미산정</span></div></div><div class="tertiary-access" id="tertiaryAccess" role="status"><span>3차 상급종합병원 · 차량 약 30분 이내 (추정)</span><b id="tertiaryStatus">확인 중</b><small id="tertiaryNote">OSM 도로망 기반 추정 · 교통상황 미반영</small><div class="emergency-nearest"><span>가장 가까운 응급실 · 차량 기준</span><div class="emergency-nearest-result"><strong id="emergencyName">확인 중</strong><b id="emergencyDuration"></b></div><small id="emergencyOperating"></small><small class="emergency-estimate-note">제공 자료 기준 운영 여부 · 교통상황 미반영</small></div></div><button id="addCompare">비교 목록에 담기</button><details class="walk-analysis-details"><summary>보행 분석 정보 <span id="walkResult">계산 준비 중</span></summary><div class="walking-result"><p id="walkSummary">보행망을 불러오고 있어요.</p><div class="walk-metrics"><div><small>이동거리 기준</small><b id="walkDistance">—</b></div><div><small>연결 거리</small><b id="snapDistance">—</b></div></div><p class="real-limit">출입구 자료가 없어 단지 대표점과 가까운 길을 연결했어요. 연결 거리도 보행시간에 포함해요.</p></div></details>';
- $('.medical').innerHTML='<div class="medical-depth-heading"><button id="backMedical" type="button" hidden aria-label="의료시설 카테고리로 돌아가기">←</button><div class="section-title"><span id="medicalTitle">접근 가능한 의료시설</span><small>보행·차량 기준</small></div></div><p id="medicalSummary" class="medical-summary" role="status">시설 자료를 불러오고 있어요.</p><div id="medicalCounts" class="medical-counts"></div><div id="medicalList" class="real-medical-list" hidden></div><button id="moreFacilities" class="more-facilities" hidden>더 보기</button><p class="medical-filter-note">목록에는 선택 과목 중 하나 이상을 제공하는 의료기관을 표시해요.<br>약국은 우선순위 항목에서 선택한 경우 표시해요.</p><p class="real-pending">맞춤 점수·등급·행정동 내 순위는 점수 산식 적용 후 제공해요.</p>';
- $('.score-method').innerHTML='보행망: OpenStreetMap · 거리 계산 EPSG:5179<br>연령별 보행속도: 기존 설계의 Obuchi et al.(2020) 기준<br>보행망 누락·담장·경사·횡단보도 대기시간은 반영하지 못할 수 있어요.';
+ $('.score-section').innerHTML='<div class="score-box score-pending"><div class="score-main"><span class="score-letter" aria-label="의료 적합도 점수">—</span><div><div class="score-value"><b>—</b><span> / 100점</span></div><div class="score-description" id="scoreDesc">내 조건 기준 맞춤 적합도</div></div></div><div class="score-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="score-foot"><span>적합도 자료를 불러오는 중</span><span>미산정</span></div></div><div class="tertiary-access" id="tertiaryAccess" role="status"><span>3차 상급종합병원 · 차량 약 30분 이내 (추정)</span><b id="tertiaryStatus">확인 중</b><small id="tertiaryNote">OSM 도로망 기반 추정 · 교통상황 미반영</small><div class="emergency-nearest"><span>가장 가까운 응급실 · 차량 기준</span><div class="emergency-nearest-result"><strong id="emergencyName">확인 중</strong><b id="emergencyDuration"></b></div><small id="emergencyOperating"></small><small class="emergency-estimate-note">제공 자료 기준 운영 여부 · 교통상황 미반영</small></div></div><button id="addCompare">비교 목록에 담기</button><details class="walk-analysis-details"><summary>보행 분석 정보 <span id="walkResult">계산 준비 중</span></summary><div class="walking-result"><p id="walkSummary">보행망을 불러오고 있어요.</p><div class="walk-metrics"><div><small>이동거리 기준</small><b id="walkDistance">—</b></div><div><small>연결 거리</small><b id="snapDistance">—</b></div></div><p class="real-limit">출입구 자료가 없어 단지 대표점과 가까운 길을 연결했어요. 연결 거리도 보행시간에 포함해요.</p></div></details>';
+ $('.medical').innerHTML='<div class="medical-depth-heading"><button id="backMedical" type="button" hidden aria-label="의료시설 카테고리로 돌아가기">←</button><div class="section-title"><span id="medicalTitle">접근 가능한 의료시설</span><small>보행·차량 기준</small></div></div><p id="medicalSummary" class="medical-summary" role="status">시설 자료를 불러오고 있어요.</p><div id="medicalCounts" class="medical-counts"></div><div id="medicalList" class="real-medical-list" hidden></div><button id="moreFacilities" class="more-facilities" hidden>더 보기</button><p class="medical-filter-note">목록에는 선택 과목 중 하나 이상을 제공하는 의료기관을 표시해요.<br>약국은 우선순위 항목에서 선택한 경우 표시해요.</p>';
+ $('.score-method').innerHTML='선택 범위 내 최근접 접근성 70% + 추가 선택지 30% · k=2<br>과목별 점수에 우선순위 가중치 0.8 적용 · 1·2차 동등 · 3차·응급실 별도<br>보행망: OpenStreetMap · 거리 계산 EPSG:5179<br>연령별 보행속도: 기존 설계의 Obuchi et al.(2020) 기준<br>보행망 누락·담장·경사·횡단보도 대기시간은 반영하지 못할 수 있어요.';
  $('.legend').innerHTML='<div class="legend-title">내 조건의 보행 범위</div><p><i class="road-key"></i> 도달 가능 범위 <i class="dot-key"></i> 실거래 단지</p><p class="facility-legend"><span><i class="med-key tier-one" aria-hidden="true"></i>1차 의료기관</span><span><i class="med-key tier-two" aria-hidden="true"></i>2차 병원</span><span><i class="med-key tier-pharmacy" aria-hidden="true"></i>약국</span></p>';
  $('.map-switch').innerHTML='<label class="province-control" for="provinceSelect">탐색 지역 <select id="provinceSelect" aria-label="탐색 시도 선택"><option>지역 불러오는 중</option></select></label>';
  $('#layerMenu').innerHTML='<strong>지도에 표시할 정보</strong><label><input id="showWalk" type="checkbox" checked> 선택 단지의 보행 범위</label><label><input id="showComplexes" type="checkbox" checked> 단지 위치</label><label><input id="showFacilities" type="checkbox" checked> 접근 가능한 병의원·약국</label>';
@@ -92,12 +93,12 @@
  $('.candidate-head').innerHTML='<span>현재 지도에서 내 조건과 잘 맞는 단지들이에요 👀</span><small id="resultCount">전국 자료 불러오는 중</small>';
  $('.candidate-list').innerHTML='';
  $('.map-caption').innerHTML='<span class="live-dot"></span><span id="map-caption">전국 · 2025년 실거래 관측 단지</span>';
- $('.disclaimer').innerHTML='<span>전국 2025년 실거래 · 동일 단지·전용면적별 연간 중앙값 · 현재 매물 아님 · 점수·순위 미산정</span><span>© OpenStreetMap contributors</span>';
+ $('.disclaimer').innerHTML='<span>전국 2025년 실거래 · 동일 단지·전용면적별 연간 중앙값 · 현재 매물 아님 · 선택 범위·우선순위 기반 의료 적합도</span><span>© OpenStreetMap contributors</span>';
  $('#map').setAttribute('aria-label','전국 실거래 단지와 OSM 보행 범위 지도');
  $('#houseName').textContent='단지를 선택해 주세요';$('#address').textContent='지역별 실거래 단지를 불러오고 있어요.';$('#housePrice').textContent='—';
  $('.price-line small').textContent='2025년 실거래 중앙값';
  $('#houseArea').textContent='—';$('#houseFloor').textContent='연간 집계';$('#houseYear').textContent='';$('#transaction').textContent='';
- const connectionNote=document.createElement('p');connectionNote.className='medical-filter-note';connectionNote.id='connectionReviewNote';$('.medical .real-pending').before(connectionNote);
+ const connectionNote=document.createElement('p');connectionNote.className='medical-filter-note';connectionNote.id='connectionReviewNote';$('.medical').append(connectionNote);
  selectedHouses=[];
  const facilityTypeLabel=type=>type==='1차 의원'?'1차 의료기관':type;
  const facilityTier=type=>({'1차 의원':'tier-one','2차 병원':'tier-two','3차 상급종합':'tier-three','약국':'tier-pharmacy'}[type]||'tier-one');
@@ -126,7 +127,7 @@
    tertiaryLoadFailed?'차량 경로 자료를 불러오지 못했어요.':tertiaryDriving?'도로 연결을 확인해야 하는 단지예요.':'차량 경로 자료를 불러오고 있어요.';
   $('#tertiaryAccess').title='도로 종류별 가정 속도 기준. 교통상황·신호 대기·회전 제한은 미반영. 단지·병원 대표점에서 가까운 도로로 연결한 추정치입니다.';
  }
- fetch('./data/national/tertiary_driving.json?v=expanded-medical-20261212').then(r=>{if(!r.ok)throw Error('driving data');return r.json();}).then(data=>{tertiaryDriving=data;renderTertiaryAccess();}).catch(()=>{tertiaryLoadFailed=true;renderTertiaryAccess();});
+ fetch('./data/national/tertiary_driving.json?v=repo-map-k2-20261213').then(r=>{if(!r.ok)throw Error('driving data');return r.json();}).then(data=>{tertiaryDriving=data;renderTertiaryAccess();}).catch(()=>{tertiaryLoadFailed=true;renderTertiaryAccess();});
  const FAVORITES_KEY='eusegwon.favorites.v1';
  const favoriteComparisons=new Set();
  function readFavorites(){try{const list=JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]');return Array.isArray(list)?list.filter(x=>x?.complex?.id):[];}catch{return [];}}
@@ -246,10 +247,35 @@
  function resetMedical(message){$('#connectionReviewNote').textContent='';medicalCategory=null;$('#medicalTitle').textContent='접근 가능한 의료시설';$('#backMedical').hidden=true;$('#medicalSummary').textContent=message;$('#medicalCounts').hidden=false;$('#medicalCounts').innerHTML=selected?drivingCard():'';$$('[data-category]').forEach(b=>b.onclick=()=>showMedicalCategory(b.dataset.category));$('#medicalList').hidden=true;$('#medicalList').innerHTML='';$('#moreFacilities').hidden=true;}
  function matchingPrices(c){const cond=getConditions();return c.prices.filter(p=>p.area>=cond.areaMin&&p.area<=cond.areaMax&&p.median<=cond.budget*10000);}
  function primaryPrice(c){const matched=matchingPrices(c);return [...(matched.length?matched:c.prices)].sort((a,b)=>b.count-a.count)[0];}
+ function refreshScores(){
+  if(!scoreIndex||!scoreData)return;
+  const conditions=getConditions(),speed=speedBand(clampAge(conditions.age))?.speed;
+  const key=JSON.stringify([medicalScoreOptions(conditions),speed,conditions.walkMinutes,conditions.walkMode]);
+  if(key===scoreKey)return;scoreKey=key;scoreCache=new Map();scoreRanks=new Map();
+  for(const c of allComplexes)scoreCache.set(c.id,indexedMedicalScore(c.id,conditions,speed,scoreIndex,scoreData));
+ }
+ function scoreFor(c){return scoreCache.get(c.id)||{status:'loading',total:null,perDepartment:[]};}
+ function scoreText(c){const score=scoreFor(c);return score.total==null?(score.status==='no_selection'?'과목·약국 선택 필요':'계산 자료 확인 필요'):score.total.toFixed(1)+'점';}
+ function renderScore(){
+  if(!selected)return;refreshScores();const result=scoreFor(selected),known=result.total!=null;
+  const box=$('.score-box');box.classList.toggle('score-pending',!known);
+  $('.score-letter').textContent='점수';$('.score-letter').style.fontSize='15px';
+  $('.score-value b').textContent=known?result.total.toFixed(1):'—';
+  $('.score-description').textContent='내 조건 기준 맞춤 적합도';
+  $$('.score-meter i').forEach((bar,i)=>{bar.classList.toggle('off',!known||result.total<(i+1)*10);});
+  $('.score-foot').innerHTML='<span>'+ (known?'선택 범위 · 우선순위 반영':result.status==='no_selection'?'진료과목이나 약국을 선택해 주세요.':'보행 계산 자료 확인 필요')+'</span><span>'+(known?'q = 0.8':'')+'</span>';
+  const common=indexedCommonMedicalScore(selected.id,getConditions(),scoreIndex,scoreData);
+  let commonRow=$('#commonMedicalScore');if(!commonRow){commonRow=document.createElement('p');commonRow.id='commonMedicalScore';commonRow.className='common-medical-score';box.append(commonRow);}
+  const minutes=getConditions().walkMode==='combined'?20:getConditions().walkMinutes;
+  commonRow.textContent=common.total==null?'공통 의료점수 · 계산 자료 확인 필요':`공통 의료점수 ${common.total.toFixed(1)}점 · ${minutes}분`;
+  commonRow.title='13개 진료과목과 약국의 동일 비중 평균 · 공통 보행속도 1.32m/s 기준';
+  let detail=$('#scoreBreakdown');if(!detail){detail=document.createElement('details');detail.id='scoreBreakdown';detail.className='score-breakdown';box.append(detail);}
+  detail.hidden=!known;detail.innerHTML='<summary>과목별 점수와 가중치</summary>'+result.perDepartment.map(d=>`<p><span>${escapeHtml(d.department)} <small>${(d.weight*100).toFixed(1)}%</small></span><b>${d.score.toFixed(1)}점</b></p>`).join('');
+ }
  function drawCandidates(){
-  const center=map.getCenter();const list=[...visible].sort((a,b)=>center.distanceTo([a.lat,a.lon])-center.distanceTo([b.lat,b.lon])).slice(0,3);
+  const center=map.getCenter(),inView=visible.filter(c=>map.getBounds().contains([c.lat,c.lon]));const list=[...(inView.length?inView:visible)].sort((a,b)=>(scoreFor(b).total??-1)-(scoreFor(a).total??-1)||center.distanceTo([a.lat,a.lon])-center.distanceTo([b.lat,b.lon])).slice(0,3);
   $('#resultCount').textContent=`조건에 맞는 ${visible.length.toLocaleString()}개 단지`;
-  $('.candidate-list').innerHTML=list.length?list.map(c=>{const p=primaryPrice(c);return `<button class="candidate ${selected?.id===c.id?'active':''}" data-complex="${c.id}"><strong>${escapeHtml(c.name)}</strong><p>${p?escapeHtml(money(p.median)):'가격 없음'} · ${p?.area??'—'}㎡</p></button>`;}).join(''):'<p class="empty-result">검색어나 예산·면적을 바꿔보세요.</p>';
+  $('.candidate-list').innerHTML=list.length?list.map(c=>{const p=primaryPrice(c);return `<button class="candidate ${selected?.id===c.id?'active':''}" data-complex="${c.id}"><strong>${escapeHtml(c.name)}</strong><p>${p?escapeHtml(money(p.median)):'가격 없음'} · ${p?.area??'—'}㎡</p><small class="candidate-score">의료 적합도 ${escapeHtml(scoreText(c))}</small></button>`;}).join(''):'<p class="empty-result">검색어나 예산·면적을 바꿔보세요.</p>';
   $$('[data-complex]').forEach(b=>b.onclick=()=>selectComplex(b.dataset.complex,true));
  }
  function drawComplexMarkers(){
@@ -286,25 +312,27 @@
   medicalReviewCount=0;searchWarning='';
   if((conditions.departments.length||conditions.includePharmacy)&&!band)searchWarning='20세 미만 보행속도 기준이 정해지지 않아 의료 조건을 검색할 수 없어요.';
   visible=housing.filter(c=>{const result=evaluateMedicalSearch(c,conditions,medicalAccess,band?.speed);if(result.reason==='connection_review')medicalReviewCount++;return result.matches;});
+  refreshScores();
   drawComplexMarkers();
   drawCandidates();
   if(!$('#searchResultStatus').hidden)$('#searchResultStatus').textContent=searchWarning||`검색 결과 ${visible.length.toLocaleString('ko-KR')}개 단지`;
   $('.detail').classList.toggle('no-search-results',!visible.length);
   let empty=$('#emptySearchDetail');if(!empty){empty=document.createElement('div');empty.id='emptySearchDetail';empty.className='empty-search-detail';$('.detail').prepend(empty);}
   empty.hidden=!!visible.length;empty.textContent=searchWarning||'조건에 맞는 단지가 없어요. 지역·예산·면적 또는 의료 조건을 바꿔보세요.';
-  if(visible.length&&(!selected||!visible.some(c=>c.id===selected.id)))selectComplex([...visible].sort((a,b)=>b.tradeCount-a.tradeCount)[0].id,!overviewPending);
+  if(visible.length&&(!selected||!visible.some(c=>c.id===selected.id)))selectComplex([...visible].sort((a,b)=>(scoreFor(b).total??-1)-(scoreFor(a).total??-1)||b.tradeCount-a.tradeCount)[0].id,!overviewPending);
   else if(selected){selectedPrice=primaryPrice(selected);renderDetail();}
   if(!visible.length){clearWalk();requestId++;resetMedical('단지를 선택하면 접근 가능한 시설을 표시해요.');status(searchWarning||'조건에 맞는 단지가 없어요. 주거 조건이나 의료 조건을 바꿔주세요.');$('#walkSummary').textContent='조건에 맞는 단지가 없어 보행 범위를 숨겼어요.';}
   $('#map-caption').textContent=query?`${provinceName} · ${query}`:`${provinceName} · 2025년 실거래 관측 단지`;
   if(visible.length)scheduleWalk();
  }
+ document.addEventListener('medicalprioritychange',()=>{refreshScores();if(selected)renderScore();drawCandidates();});
  document.addEventListener('areaunitchange',()=>{if(selected)renderDetail();});
  function renderDetail(){
   if(!selected)return;
   const c=selected;selectedPrice=c.prices.find(p=>p===selectedPrice)||primaryPrice(c);
   const p=selectedPrice;
   updateFavoriteHeart();
-  renderTertiaryAccess();
+  renderTertiaryAccess();renderScore();
   $('#houseName').textContent=c.name;$('#address').textContent=c.address;
   $('#housePrice').textContent=p?money(p.median):'집계 없음';$('#houseArea').textContent=p?`전용 ${formatArea(p.area)}`:'—';
   $('#houseFloor').textContent=p?`${p.count}건 집계`:'';$('#houseYear').textContent=c.builtYears?`${c.builtYears}년 준공`:'';
@@ -324,6 +352,7 @@
  }
  showHouse=id=>selectComplex(id,false);
  function scheduleWalk(){
+  refreshScores();if(selected)renderScore();if(complexes.length)drawCandidates();
   clearTimeout(debounce);requestId++;clearWalk();
   resetMedical('시설까지의 보행시간을 계산하고 있어요.');
   if(complexes.length&&!visible.length){resetMedical('단지를 선택하면 접근 가능한 시설을 표시해요.');$('#walkResult').textContent='검색 결과 없음';$('#walkSummary').textContent='예산·면적 또는 검색어를 바꿔주세요.';$('#walkDistance').textContent='—';status('조건에 맞는 단지가 없어요.');return;}
@@ -401,13 +430,16 @@
   return result.join(' ')||'정보 없음';
  }
  function openComparison(list){
+  refreshScores();
   if(!list.length){notify('비교할 단지를 먼저 담아주세요.');return;}
   $('#comparePersona').textContent='2025년 동일 단지·전용면적별 실거래 중앙값';
   $('.modal-card h2').textContent='선택한 단지 한 눈에 보기';
   $('.modal-card thead tr').innerHTML='<th>비교 기준</th>'+list.map(c=>'<th>'+escapeHtml(c.name)+'</th>').join('');
-  const rows=[['시군구',...list.map(comparisonRegion)],['대표 전용면적',...list.map(c=>{const area=primaryPrice(c)?.area;return area==null?'—':`${area}㎡ (${(Number(area)/3.305785).toFixed(1)}평)`;})],['실거래 중앙값',...list.map(c=>money(primaryPrice(c).median))],['전용면적 평당 중앙값',...list.map(c=>{const p=primaryPrice(c);return p&&Number.isFinite(p.median)&&p.area>0?Math.round(p.median*3.305785/p.area).toLocaleString('ko-KR')+'만 원/평':'—';})],['집계 건수',...list.map(c=>primaryPrice(c).count+'건')],['건축연도',...list.map(c=>c.builtYears?`${c.builtYears}년`:'정보 없음')],['맞춤 적합도',...list.map(()=> '미산정 · 산식 적용 전')],['의료 접근성 · 행정동 내 상위 비율',...list.map(()=> '미산정')],['3차 병원 · 차량 30분 내(추정)',...list.map(c=>tertiaryText(c))]];
+  const rows=[['시군구',...list.map(comparisonRegion)],['대표 전용면적',...list.map(c=>{const area=primaryPrice(c)?.area;return area==null?'—':`${area}㎡ (${(Number(area)/3.305785).toFixed(1)}평)`;})],['실거래 중앙값',...list.map(c=>money(primaryPrice(c).median))],['전용면적 평당 중앙값',...list.map(c=>{const p=primaryPrice(c);return p&&Number.isFinite(p.median)&&p.area>0?Math.round(p.median*3.305785/p.area).toLocaleString('ko-KR')+'만 원/평':'—';})],['집계 건수',...list.map(c=>primaryPrice(c).count+'건')],['건축연도',...list.map(c=>c.builtYears?`${c.builtYears}년`:'정보 없음')],['공통 의료점수',...list.map(c=>{const common=indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData);return common.total==null?'계산 자료 확인 필요':common.total.toFixed(1)+'점';})],['맞춤 적합도',...list.map(c=>scoreText(c))],['의료 접근성 · 행정동 내 상위 비율',...list.map(()=> '비교 기준 확정 전')],['3차 병원 · 차량 30분 내(추정)',...list.map(c=>tertiaryText(c))]];
+  refreshScores();const knownScores=list.map(c=>scoreFor(c).total).filter(Number.isFinite),best=knownScores.length?Math.max(...knownScores):null;
+  const commonScores=list.map(c=>indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData).total),knownCommon=commonScores.filter(Number.isFinite),bestCommon=knownCommon.length?Math.max(...knownCommon):null;
   $('#compareBody').innerHTML=rows.map(row=>'<tr>'+row.map((value,i)=>{
-   const available=i>0&&row[0]==='3차 병원 · 차량 30분 내(추정)'&&value==='있음';
+   const available=i>0&&((row[0]==='3차 병원 · 차량 30분 내(추정)'&&value==='있음')||(row[0]==='맞춤 적합도'&&best!==null&&scoreFor(list[i-1]).total!==null&&Math.abs(scoreFor(list[i-1]).total-best)<1e-9)||(row[0]==='공통 의료점수'&&bestCommon!==null&&commonScores[i-1]!==null&&Math.abs(commonScores[i-1]-bestCommon)<1e-9));
    return `<${i?'td':'th'}${available?' class="compare-availability-positive"':''}>${escapeHtml(value)}</${i?'td':'th'}>`;
   }).join('')+'</tr>').join('');
   $('.modal-card>p:last-of-type').textContent='대표 면적은 현재 조건에 맞는 면적 중 거래 건수가 가장 많은 면적입니다. 평당 가격은 전용면적 기준입니다.';
@@ -418,7 +450,7 @@
   const loadId=++regionLoadId;requestId++;clearTimeout(debounce);clearWalk();
   provinceId=id;provinceName=region.name;$('#provinceSelect').value=id;updateRegionUI();const shareUrl=new URL(location.href);shareUrl.searchParams.set('province',id);history.replaceState(null,'',shareUrl);
   status(region.name+' 단지 자료를 불러오고 있어요.');
-  try{const targets=id==='all'?catalog.regions:[region];const batches=await Promise.all(targets.map(async r=>{const response=await fetch(r.url);if(!response.ok)throw Error('지역 단지 자료를 읽지 못했어요.');return response.json();}));const rows=batches.flat();if(loadId!==regionLoadId)return;
+  try{const targets=id==='all'?catalog.regions:[region];const batches=await Promise.all(targets.map(async r=>{if(regionRows.has(r.id))return regionRows.get(r.id);const response=await fetch(r.url);if(!response.ok)throw Error('지역 단지 자료를 읽지 못했어요.');return response.json();}));const rows=batches.flat();if(loadId!==regionLoadId)return;
    complexes=rows;for(const c of rows)byId.set(c.id,c);
    selected=null;selectedPrice=null;if(pin){pin.remove();pin=null;}
    overviewPending=id==='all';if(overviewPending&&rows.length)map.fitBounds(L.latLngBounds(rows.map(c=>[c.lat,c.lon])),{padding:[55,55]});
@@ -428,9 +460,16 @@
  $('#provinceSelect').onchange=()=>{$('#region').value='';regionUnset=true;markDirty();loadProvince($('#provinceSelect').value);};
  try{
   status('전국 지역 목록과 보행망을 준비하고 있어요.');
-  const [catalogResponse,medicalResponse,accessResponse]=await Promise.all([fetch('./data/national/catalog.json'),fetch('./data/facilities.json'),fetch('./data/national/medical_access.json?v=expanded-medical-20261212')]);
+  const [catalogResponse,medicalResponse,accessResponse]=await Promise.all([fetch('./data/national/catalog.json'),fetch('./data/facilities.json'),fetch('./data/national/medical_access.json?v=repo-map-k2-20261213')]);
   if(!catalogResponse.ok||!medicalResponse.ok||!accessResponse.ok)throw Error('단지·의료 조건 검색 자료를 읽지 못했어요. 새로고침해 주세요.');
   [catalog,seoulFacilities,medicalAccess]=await Promise.all([catalogResponse.json(),medicalResponse.json(),accessResponse.json()]);facilities=seoulFacilities;
+  status('전국 의료 적합도 자료를 불러오고 있어요.');
+  const [scoreManifest,scoreBinary,batches]=await Promise.all([fetch('./data/national/medical_scores.json?v=repo-map-k2-20261213'),fetch('./data/national/medical_scores.bin?v=repo-map-k2-20261213'),Promise.all(catalog.regions.map(async r=>{const response=await fetch(r.url);if(!response.ok)throw Error('지역 단지 자료를 읽지 못했어요.');const rows=await response.json();regionRows.set(r.id,rows);return rows;}))]);
+  if(!scoreManifest.ok||!scoreBinary.ok)throw Error('의료 적합도 자료를 읽지 못했어요. 새로고침해 주세요.');
+  scoreIndex=await scoreManifest.json();if(scoreIndex.model!=='nearest-choice-70-30-k2')throw Error('새 점수 자료가 일치하지 않아요. 새로고침해 주세요.');scoreData=new Float64Array(await scoreBinary.arrayBuffer());
+  if(scoreData.length!==scoreIndex.shape.reduce((n,v)=>n*v,1))throw Error('의료 적합도 자료 크기가 맞지 않아요.');
+  scoreIndex.offsets=new Map(scoreIndex.complexIds.map((id,i)=>[id,i]));allComplexes=batches.flat();for(const c of allComplexes)byId.set(c.id,c);
+
   $('#provinceSelect').innerHTML='<option value="all">전국 · '+catalog.complexes.toLocaleString()+'개 단지</option>'+catalog.regions.map(r=>`<option value="${r.id}">${escapeHtml(r.name)} · ${r.count.toLocaleString()}개 단지</option>`).join('');
   renderSelected();worker.postMessage({type:'init',facilities:seoulFacilities});const requested=new URLSearchParams(location.search).get('province');await loadProvince(requested==='all'?'all':catalog.regions.find(r=>r.id===requested||r.name===requested)?.id||'r00');
   window.realMap=map;window.nationalCatalog=catalog;

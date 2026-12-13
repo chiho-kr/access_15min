@@ -224,6 +224,7 @@ function renderPriorities(values = []) {
         document.removeEventListener('pointerup', end);
         document.removeEventListener('pointercancel', end);
         $('#rankStatus').textContent = '고려사항 순서가 변경되었습니다.';
+        document.dispatchEvent(new Event('medicalprioritychange'));
         markDirty();
       };
       document.addEventListener('pointermove', move);
@@ -236,7 +237,7 @@ function renderPriorities(values = []) {
       const row = handle.closest('li');
       if (e.key === 'ArrowUp' && row.previousElementSibling) row.previousElementSibling.before(row);
       if (e.key === 'ArrowDown' && row.nextElementSibling) row.nextElementSibling.after(row);
-      renumber(); handle.focus(); markDirty();
+      renumber(); handle.focus(); markDirty();document.dispatchEvent(new Event('medicalprioritychange'));
     };
   });
 }

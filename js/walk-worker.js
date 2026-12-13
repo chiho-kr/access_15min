@@ -1,4 +1,4 @@
-importScripts('medical-model.js?v=expanded-medical-20261212');
+importScripts('medical-score.js?v=two-part-k2-20261213','medical-model.js?v=two-part-k2-20261213');
 // Distances are metres from projected OSM edge geometries; display coordinates WGS84.
 let manifest, links, lengths, offsets, geometry, adjacency, starts, cached,medicalFacilities=[];
 class Heap {
