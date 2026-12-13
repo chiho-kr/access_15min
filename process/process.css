@@ -103,11 +103,21 @@
   }
 
   /* 인터랙티브 지도·그래프 (process/maps.js) */
-  .pm-map { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #f0f2ed; overflow: hidden;
+  .pm-map { width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 6px 6px 0 0; background: #f0f2ed; overflow: hidden;
     font-size: 12px; line-height: 1.4; color: var(--muted); }
-  .pm-walk { height: min(34rem, 70vh); }
-  .pm-dong { height: min(40rem, 75vh); }
+  /* 지도는 4:3, 바로 아래에 범례를 붙여 한 덩어리로 보이게 한다 */
+  .pm-under { margin: 0; padding: .7rem .9rem; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px; background: #fff; }
   .pm-wrap { position: relative; }
+  figure.pm-text { max-width: var(--text); margin-inline: auto; }
+  .pm-models { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; font-variant-numeric: tabular-nums; }
+  .pm-models > div { padding: .1rem 0 .1rem .8rem; border-left: 3px solid var(--line); opacity: .55; }
+  .pm-models > div.on { opacity: 1; border-left-color: var(--c); }
+  .pm-models .name { display: flex; align-items: center; gap: .4rem; font-size: 13px; font-weight: 600; }
+  .pm-models .name i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .pm-models .est { display: block; font-size: 1.7rem; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+  .pm-models .sub { display: block; font-size: 12px; line-height: 1.55; color: var(--muted); }
+  .pm-models .cap { grid-column: 1 / -1; margin-top: .5rem; font-size: 12px; color: var(--muted); }
+  @media (max-width: 700px) { .pm-models { grid-template-columns: 1fr; gap: .6rem; } }
   .pm-bar { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-bottom: .6rem; }
   .pm-seg { display: inline-flex; padding: 3px; gap: 2px; background: #f1f3f4; border-radius: 8px; }
   .pm-seg button { border: 0; border-radius: 6px; background: transparent; padding: .35rem .8rem; font-size: .85rem;
@@ -115,10 +125,11 @@
   .pm-seg button[aria-pressed="true"] { background: var(--fg); color: #fff; }
   .pm-go { margin-left: auto; display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; color: #5b646b; }
   .pm-go select { font: inherit; color: var(--fg); padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-  .pm-legend { margin-top: .6rem; padding: .7rem .9rem; background: var(--soft); border-radius: 6px; font-size: 13px; line-height: 1.6;
+  .pm-legend { font-size: 13px; line-height: 1.6;
     font-variant-numeric: tabular-nums; }
   .pm-legend strong { display: block; margin-bottom: .3rem; font-size: 13.5px; }
-  .pm-legend ul { list-style: none; margin: 0; padding: 0; }
+  .pm-legend ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content max-content;
+    grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: 2.5rem; }
   .pm-legend li { display: grid; grid-template-columns: 14px 9em 5em 4.5em; gap: .4rem; align-items: center; }
   .pm-legend li span:nth-child(n+3) { text-align: right; }
   .pm-legend li.head { color: var(--muted); font-size: 12px; }
@@ -132,7 +143,7 @@
   .pm-tip span { color: #c9ced3; }
   .pm-tip span.on { color: #fff; font-weight: 600; }
   .pm-dot { width: 16px; height: 16px; border-radius: 50%; background: #c026d3; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); }
-  .pm-key { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .6rem 0 0; padding: 0; font-size: .82rem; color: #44525e; }
+  .pm-key { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .82rem; color: #44525e; }
   .pm-key li { display: flex; align-items: center; gap: .45rem; }
   .pm-key i { width: 22px; height: 12px; flex-shrink: 0; }
   .pm-key .k-reach { background: rgba(0,132,255,.2); border: 1.2px dashed #0084FF; border-radius: 3px; }
@@ -147,8 +158,33 @@
   .pm-chart .curve { fill: none; stroke: var(--blue); stroke-width: 2.5; }
   .pm-chart .cur-x { stroke: var(--orange); stroke-width: 1; }
   .pm-chart .cur-dot { fill: var(--orange); stroke: #fff; stroke-width: 2; }
+  .pm-score { padding: 1rem 1.1rem .9rem; border: 1px solid var(--line); border-radius: 6px; }
+  .pm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .pm-two h5 { margin: 0 0 .3rem; font-size: .88rem; font-weight: 700; }
+  .pm-two h5 small { font-weight: 400; color: var(--muted); }
+  .pm-two svg { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: pan-y; font-family: inherit; }
+  .pm-two text { font-size: 11px; fill: var(--muted); }
+  .pm-two .grid { stroke: var(--line); }
+  .pm-two .curve { fill: none; stroke: var(--blue); stroke-width: 2.5; }
+  .pm-two .off .curve { stroke: #c9ced3; }
+  .pm-two .guide { stroke: var(--blue); stroke-width: 1; stroke-dasharray: 3 3; }
+  .pm-two .dot { fill: var(--blue); stroke: #fff; stroke-width: 2; }
+  .pm-two .col { fill: #ffd9a8; }
+  .pm-two .col.on { fill: var(--orange); }
+  .pm-two .val { font-weight: 700; fill: var(--fg); font-size: 12px; }
+  .pm-two .pm-range { margin-top: .3rem; font-size: .82rem; gap: .5rem; }
+  .pm-two .pm-range output { min-width: 4.5em; text-align: right; }
+  .pm-sum { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .pm-sum p { max-width: none; margin: 0 0 .45rem; font-size: .92rem; }
+  .pm-sum p b.d { color: var(--blue); } .pm-sum p b.c { color: #c96a00; }
+  .pm-sum p strong { font-size: 1.15rem; }
+  .pm-sum i { display: flex; height: 16px; background: #eef0f2; border-radius: 3px; overflow: hidden; }
+  .pm-sum i b { display: block; height: 100%; }
+  .pm-sum i b.d { background: var(--blue); } .pm-sum i b.c { background: var(--orange); }
+  .pm-sum small { display: flex; justify-content: space-between; margin-top: .15rem; font-size: 11px; color: var(--muted); }
+  @media (max-width: 700px) { .pm-two { grid-template-columns: 1fr; } }
   .pm-range { display: flex; align-items: center; gap: .7rem; margin-top: .6rem; font-size: .88rem; }
   .pm-range input { flex: 1; accent-color: var(--orange); }
   .pm-range output { min-width: 13em; font-weight: 600; font-variant-numeric: tabular-nums; }
-  @media (max-width: 700px) { .pm-go { margin-left: 0; } }
+  @media (max-width: 700px) { .pm-go { margin-left: 0; } .pm-legend ul { display: block; } }
 }

@@ -1,4 +1,4 @@
-// '분석 과정' 글 안의 인터랙티브 그림 세 가지: 도보 범위 지도, 거리 가중치 그래프, 행정동 지도.
+// '분석 과정' 글 안의 인터랙티브 그림: 항목 점수 계산기, 도보 범위 지도, 거리 가중치 그래프, 행정동 지도.
 // process.js 가 글을 불러온 뒤 ProcessMaps.init(view) 를 부른다. 지도는 화면에 가까워질 때 만든다.
 // 지도는 Ctrl(맥은 ⌘)+스크롤로만 확대된다 (글을 읽다 지도 위에서 스크롤이 걸리지 않게).
 window.ProcessMaps = (() => {
@@ -58,6 +58,9 @@ window.ProcessMaps = (() => {
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     await new Promise((r) => map.on("load", r));
+    // 출처 표시는 접어 둔다 (ⓘ 를 누르면 펼쳐진다). 펼친 채로는 좁은 지도의 아래쪽을 가린다. 출처는 글 끝에도 있다.
+    const attrib = el.querySelector(".maplibregl-ctrl-attrib");
+    attrib?.classList.remove("maplibregl-compact-show"); attrib?.removeAttribute("open");
     return { map, below: labelsStart(style) };
   }
 
@@ -112,7 +115,7 @@ window.ProcessMaps = (() => {
     return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } };
   }
 
-  // ----- 그림 1: 도보 범위 -----
+  // ----- 도보 범위 지도 -----
   async function walkMap(el) {
     const ex = await getJson(DATA + "example.json");
     const { map } = await makeMap(el, { center: ex.center, zoom: 13.3, minZoom: 11 });
@@ -131,7 +134,7 @@ window.ProcessMaps = (() => {
     return map;
   }
 
-  // ----- 그림 2: 거리 가중치 -----
+  // ----- 거리 가중치 그래프 -----
   const G = (d) => d > D0 ? 0 : (Math.exp(-0.5 * (d / D0) ** 2) - Math.exp(-0.5)) / (1 - Math.exp(-0.5));
   function weightChart(el) {
     const W = 640, H = 300, L = 46, R = 16, T = 14, B = 40, MAXD = 1500;
@@ -165,7 +168,70 @@ window.ProcessMaps = (() => {
     set(600);
   }
 
-  // ----- 그림 3: 행정동 지도 -----
+  // ----- 항목 점수 계산기 (js/medical-score.js 의 medicalDepartmentScore 와 같은 식) -----
+  // 그림 3(거리 가중치)과 같은 방식: 함수의 모양을 그래프로 보여 주고 그 위의 한 점을 옮긴다.
+  function scoreCalc(el) {
+    const W = 300, H = 190, L = 30, R = 10, T = 12, B = 30, MAXT = 20, MAXN = 10;
+    const near = (t) => 70 * 2 ** (-t / 15), choice = (n) => n ? 30 * -Math.expm1(-(n - 1) / 2) : 0;
+    const x1 = (t) => L + (W - L - R) * t / MAXT, y1 = (v) => T + (H - T - B) * (1 - v / 70);
+    const bw = (W - L - R) / (MAXN + 1), x2 = (n) => L + bw * n, y2 = (v) => T + (H - T - B) * (1 - v / 30);
+    let path = "";
+    for (let t = 0; t <= MAXT; t += 0.5) path += `${t ? "L" : "M"}${x1(t).toFixed(1)},${y1(near(t)).toFixed(1)}`;
+    const hline = (y, label) => `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="grid"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${label}</text>`;
+    el.innerHTML = `
+      <div class="pm-two">
+        <div>
+          <h5>가까운 정도 <small>70점까지</small></h5>
+          <svg viewBox="0 0 ${W} ${H}" data-chart="t" role="img" aria-label="가장 가까운 기관까지의 도보 시간에 따른 점수. 0분에 70점, 15분에 35점.">
+            ${[0, 35, 70].map((v) => hline(y1(v), v)).join("")}
+            ${[0, 5, 10, 15, 20].map((t) => `<text x="${x1(t)}" y="${H - B + 15}" text-anchor="middle">${t}분</text>`).join("")}
+            <path d="${path}" class="curve"/><line class="guide" y2="${H - B}"/><circle class="dot" r="5.5"/><text class="val" text-anchor="middle"></text>
+          </svg>
+          <label class="pm-range"><span>가장 가까운 기관</span><input type="range" min="0" max="${MAXT}" step="0.5" value="5" data-in="t" aria-label="가장 가까운 기관까지의 도보 시간(분)"><output data-out="t"></output></label>
+        </div>
+        <div>
+          <h5>추가 선택지 <small>30점까지</small></h5>
+          <svg viewBox="0 0 ${W} ${H}" data-chart="n" role="img" aria-label="접근 가능한 기관 수에 따른 점수. 1곳 0점, 2곳 11.8점, 3곳 19.0점, 늘수록 30점에 가까워진다.">
+            ${[0, 15, 30].map((v) => hline(y2(v), v)).join("")}
+            ${Array.from({ length: MAXN + 1 }, (_, n) => `<rect class="col" data-n="${n}" x="${(x2(n) + bw * 0.15).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" y="${y2(choice(n)).toFixed(1)}" height="${Math.max(1.5, H - B - y2(choice(n))).toFixed(1)}"/>` +
+              `<text x="${(x2(n) + bw / 2).toFixed(1)}" y="${H - B + 15}" text-anchor="middle">${n}</text>`).join("")}
+            <text class="val" text-anchor="middle"></text>
+          </svg>
+          <label class="pm-range"><span>접근 가능한 기관</span><input type="range" min="0" max="${MAXN}" step="1" value="3" data-in="n" aria-label="접근 가능한 기관 수"><output data-out="n"></output></label>
+        </div>
+      </div>
+      <div class="pm-sum">
+        <p>가까운 정도 <b class="d" data-val="d"></b> + 추가 선택지 <b class="c" data-val="c"></b> = 항목 점수 <strong data-val="s"></strong></p>
+        <i><b class="d" data-bar="d"></b><b class="c" data-bar="c"></b></i>
+        <small><span>0</span><span>100점</span></small>
+      </div>`;
+    const q = (s) => el.querySelector(s), tIn = q('[data-in="t"]'), nIn = q('[data-in="n"]');
+    const svgT = q('[data-chart="t"]'), svgN = q('[data-chart="n"]');
+    function draw() {
+      const t = +tIn.value, n = +nIn.value, d = n ? near(t) : 0, c = choice(n);
+      q('[data-out="t"]').textContent = `${t}분`; q('[data-out="n"]').textContent = n ? `${n}곳` : "없음";
+      svgT.classList.toggle("off", !n); tIn.disabled = !n;
+      const px = x1(t), py = y1(near(t));
+      svgT.querySelector(".guide").setAttribute("x1", px); svgT.querySelector(".guide").setAttribute("x2", px); svgT.querySelector(".guide").setAttribute("y1", py);
+      svgT.querySelector(".dot").setAttribute("cx", px); svgT.querySelector(".dot").setAttribute("cy", py);
+      const vt = svgT.querySelector(".val"); vt.textContent = n ? d.toFixed(1) : "기관 없음 → 0";
+      vt.setAttribute("x", Math.min(W - R - 30, Math.max(L + 16, px + (t < 10 ? 22 : -22)))); vt.setAttribute("y", Math.max(T + 10, py - 10));
+      svgN.querySelectorAll(".col").forEach((r) => r.classList.toggle("on", +r.dataset.n === n));
+      const vn = svgN.querySelector(".val"); vn.textContent = c.toFixed(1);
+      vn.setAttribute("x", x2(n) + bw / 2); vn.setAttribute("y", y2(c) - 6);
+      q('[data-val="d"]').textContent = d.toFixed(1); q('[data-val="c"]').textContent = c.toFixed(1); q('[data-val="s"]').textContent = (d + c).toFixed(1) + "점";
+      q('[data-bar="d"]').style.width = d + "%"; q('[data-bar="c"]').style.width = c + "%";
+    }
+    const at = (svg, e) => { const r = svg.getBoundingClientRect(); return ((e.clientX - r.left) / r.width * W - L) / (W - L - R); };
+    const moveT = (e) => { if (+nIn.value) { tIn.value = Math.round(Math.max(0, Math.min(1, at(svgT, e))) * MAXT * 2) / 2; draw(); } };
+    const moveN = (e) => { nIn.value = Math.max(0, Math.min(MAXN, Math.floor(at(svgN, e) * (MAXN + 1)))); draw(); };
+    svgT.addEventListener("pointermove", moveT); svgT.addEventListener("pointerdown", moveT);
+    svgN.addEventListener("pointermove", moveN); svgN.addEventListener("pointerdown", moveN);
+    tIn.oninput = nIn.oninput = draw;
+    draw();
+  }
+
+  // ----- 행정동 지도 -----
   const KIND = { w: { name: "접근 가능 주민 비율", legend: "within15", title: (t) => `도보 15분 안에 ${t}차 기관 접근이 가능한 주민 비율` },
                  d: { name: "의사 수", legend: "doctor", title: (t) => `인구 1,000명당 ${t}차 의사 수 (G2SFCA)` } };
   const TIER = { 1: "1차 (의원·보건기관)", 2: "2차 (병원급)", 3: "3차 (상급종합병원)" };
@@ -210,9 +276,9 @@ window.ProcessMaps = (() => {
       let rows = "";
       for (let c = 5; c >= 0; c--) rows += `<li><i style="background:${c ? RAMP[c - 1] : ZERO}"></i><span>${lg.labels[c]}</span>` +
         `<span>${lg.dongs[c].toLocaleString()}곳</span><span>${pct(lg.pop[c])}</span></li>`;
-      legend.innerHTML = `<strong>${KIND[state.kind].title(state.tier)}</strong>` +
-        `<ul><li class="head"><i></i><span>구간</span><span>행정동</span><span>인구</span></li>${rows}</ul>` +
-        (state.kind === "d" ? `<small>값이 있는 행정동을 5분위로 나눈 구간이라 차수마다 경계가 다릅니다.</small>` : `<small>세 차수의 색 구간이 같습니다.</small>`);
+      legend.innerHTML = `<strong>${KIND[state.kind].title(state.tier)}</strong><ul>${rows}</ul>` +
+        `<small>구간 · 행정동 수 · 인구 비율. ` +
+        (state.kind === "d" ? `값이 있는 행정동을 5분위로 나눈 구간이라 차수마다 경계가 다릅니다.</small>` : `세 차수의 색 구간이 같습니다.</small>`);
       fig.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === state.kind));
       fig.querySelectorAll("[data-tier]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.tier === state.tier));
     }
@@ -251,16 +317,55 @@ window.ProcessMaps = (() => {
     return map;
   }
 
+  // ----- 2장: 헤도닉 분석 표본 지도 (process/data/hedonic.json, 원자료는 fig_13_interactive_map_data.zip) -----
+  // 건물 동별 / 아파트 단지별 표본을 단추로 바꾼다. 점마다 가격 효과가 있는 것이 아니라, 숫자는 표본 전체의 전국 추정치다.
+  const MODEL_COLOR = { building: "#2a78d6", complex: "#ff9000" };
+  async function hedonicMap(fig) {
+    const el = fig.querySelector(".pm-map"), box = fig.querySelector(".pm-models");
+    const data = await getJson(DATA + "hedonic.json");
+    const { map } = await makeMap(el, { bounds: data.bounds, fitBoundsOptions: { padding: 4 }, minZoom: 5 });
+    map.addSource("apt", { type: "geojson", data: { type: "FeatureCollection", features: data.points.map(([x, y, d]) =>
+      ({ type: "Feature", properties: { d }, geometry: { type: "Point", coordinates: [x, y] } })) } });
+    map.addLayer({ id: "apt", type: "circle", source: "apt", paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 1.5, 9, 2.6, 12, 4.5, 15, 7],
+      "circle-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.55, 11, 0.8],
+      "circle-stroke-color": "#fff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9, 0, 12, 1] } });
+    const fmt = (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2) + "%";
+    let current = "building";
+    function draw() {
+      map.setFilter("apt", current === "building" ? [">", ["get", "d"], 0] : null);
+      map.setPaintProperty("apt", "circle-color", MODEL_COLOR[current]);
+      box.innerHTML = Object.entries(data.models).map(([k, m]) => `<div class="${k === current ? "on" : ""}" style="--c:${MODEL_COLOR[k]}">` +
+        `<span class="name"><i></i>${m.label_ko}</span><span class="est">${fmt(m.estimate_percent)}</span>` +
+        `<span class="sub">95% 신뢰구간 ${fmt(m.ci95_percent[0])} ~ ${fmt(m.ci95_percent[1])}</span>` +
+        `<span class="sub">관측 ${m.n_observations.toLocaleString()}개 · 단지 ${m.n_complexes.toLocaleString()}곳 · 거래 ${m.n_transactions.toLocaleString()}건</span></div>`).join("") +
+        `<span class="cap">의료기관까지 도보 ${data.comparison_minutes}분 차이에 따른 가격 차이 (전국 추정치). 지도에는 ${data.models[current].label_ko} 표본 단지 ${data.models[current].n_complexes.toLocaleString()}곳이 표시됩니다.</span>`;
+      fig.querySelectorAll("[data-model]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.model === current));
+    }
+    fig.querySelectorAll("[data-model]").forEach((b) => b.onclick = () => { current = b.dataset.model; draw(); });
+    const go = fig.querySelector(".pm-go select");
+    for (const name of Object.keys(data.regions)) go.add(new Option(name, name));   // 범위는 그 시도 표본 단지의 범위
+    go.onchange = () => {
+      const b = data.regions[go.value];
+      map.fitBounds(b ? [[b[0], b[1]], [b[2], b[3]]] : data.bounds,
+        { padding: b ? 24 : 4, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900 });
+    };
+    draw();
+    return map;
+  }
+
   const maps = {};                       // 만든 지도 (콘솔에서 살펴볼 때: ProcessMaps.maps.pmDong)
   function init(view) {
     const chart = view.querySelector("#pmWeight");
     if (chart) weightChart(chart);
+    const score = view.querySelector("#pmScore");
+    if (score) scoreCalc(score);
     if (typeof maplibregl === "undefined") {
       view.querySelectorAll(".pm-map").forEach((el) => { el.textContent = "지도 라이브러리를 불러오지 못했습니다."; });
       return;
     }
     const jobs = [[view.querySelector("#pmWalk"), (el) => walkMap(el.querySelector(".pm-map"))],
-                  [view.querySelector("#pmDong"), dongMap]];
+                  [view.querySelector("#pmDong"), dongMap], [view.querySelector("#pmHedonic"), hedonicMap]];
     const io = new IntersectionObserver((es) => {
       for (const e of es) if (e.isIntersecting) {
         io.unobserve(e.target);
