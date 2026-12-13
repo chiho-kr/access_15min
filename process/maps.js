@@ -322,27 +322,30 @@ window.ProcessMaps = (() => {
   const MODEL_COLOR = { building: "#2a78d6", complex: "#ff9000" };
   async function hedonicMap(fig) {
     const el = fig.querySelector(".pm-map"), box = fig.querySelector(".pm-models");
-    const data = await getJson(DATA + "hedonic.json");
+    const data = await getJson(DATA + "hedonic-specs.json");
     const { map } = await makeMap(el, { bounds: data.bounds, fitBoundsOptions: { padding: 4 }, minZoom: 5 });
-    map.addSource("apt", { type: "geojson", data: { type: "FeatureCollection", features: data.points.map(([x, y, d]) =>
-      ({ type: "Feature", properties: { d }, geometry: { type: "Point", coordinates: [x, y] } })) } });
+    map.addSource("apt", { type: "geojson", data: { type: "FeatureCollection", features: data.points.map(([x, y, building, building60, complex, complex60]) =>
+      ({ type: "Feature", properties: { building, building60, complex, complex60 }, geometry: { type: "Point", coordinates: [x, y] } })) } });
     map.addLayer({ id: "apt", type: "circle", source: "apt", paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 1.5, 9, 2.6, 12, 4.5, 15, 7],
       "circle-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.55, 11, 0.8],
       "circle-stroke-color": "#fff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9, 0, 12, 1] } });
     const fmt = (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2) + "%";
     let current = "building";
+    let spec = "3";
     function draw() {
-      map.setFilter("apt", current === "building" ? [">", ["get", "d"], 0] : null);
+      map.setFilter("apt", ["==", ["get", spec === "2" ? current + "60" : current], 1]);
       map.setPaintProperty("apt", "circle-color", MODEL_COLOR[current]);
-      box.innerHTML = Object.entries(data.models).map(([k, m]) => `<div class="${k === current ? "on" : ""}" style="--c:${MODEL_COLOR[k]}">` +
+      box.innerHTML = Object.entries(data.specs[spec]).map(([k, m]) => `<div class="${k === current ? "on" : ""}" style="--c:${MODEL_COLOR[k]}">` +
         `<span class="name"><i></i>${m.label_ko}</span><span class="est">${fmt(m.estimate_percent)}</span>` +
         `<span class="sub">95% 신뢰구간 ${fmt(m.ci95_percent[0])} ~ ${fmt(m.ci95_percent[1])}</span>` +
         `<span class="sub">관측 ${m.n_observations.toLocaleString()}개 / 단지 ${m.n_complexes.toLocaleString()}곳 / 거래 ${m.n_transactions.toLocaleString()}건</span></div>`).join("") +
-        `<span class="cap">의료기관까지 도보 ${data.comparison_minutes}분 차이에 따른 가격 차이 (전국 추정치). 지도에는 ${data.models[current].label_ko} 표본 단지 ${data.models[current].n_complexes.toLocaleString()}곳이 표시됩니다.</span>`;
+        `<span class="cap">모형 ${spec} / 의료기관까지 도보 ${data.comparison_minutes}분 차이에 따른 가격 차이 (전국 추정치). 지도에는 ${data.specs[spec][current].label_ko} 표본 단지 ${data.specs[spec][current].n_complexes.toLocaleString()}곳이 표시됩니다.</span>`;
+      fig.querySelectorAll("[data-spec]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.spec === spec));
       fig.querySelectorAll("[data-model]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.model === current));
     }
     fig.querySelectorAll("[data-model]").forEach((b) => b.onclick = () => { current = b.dataset.model; draw(); });
+    fig.querySelectorAll("[data-spec]").forEach((b) => b.onclick = () => { spec = b.dataset.spec; draw(); });
     const go = fig.querySelector(".pm-go select");
     for (const name of Object.keys(data.regions)) go.add(new Option(name, name));   // 범위는 그 시도 표본 단지의 범위
     go.onchange = () => {
