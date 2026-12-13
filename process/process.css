@@ -95,6 +95,9 @@
   .p-sources { max-width: var(--text); margin: 4rem auto 0; padding: 2rem 1.25rem 4rem; border-top: 1px solid var(--line);
     font-size: .82rem; line-height: 1.7; color: var(--muted); }
   .p-sources ul { padding-left: 1.1rem; margin: .4rem 0 1rem; }
+  /* APA 형식: 글머리 없이 둘째 줄부터 들여 쓴다 */
+  .p-sources ul.apa { list-style: none; padding-left: 0; }
+  .p-sources ul.apa li { padding-left: 2em; text-indent: -2em; margin: .35rem 0; overflow-wrap: anywhere; }
 
   @media (max-width: 700px) {
     & { font-size: 16px; }
