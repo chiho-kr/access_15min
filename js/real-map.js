@@ -4,7 +4,7 @@
  let complexes=[],byId=new Map(),selected=null,selectedPrice=null,visible=[],ready=false,requestId=0,debounce,facilities=[],medicalResult=null,listLimit=10,medicalCategory=null;
  const worker=new Worker('./js/national-worker.js?v=repo-map-k2-20261213');
  let medicalAccess=null,medicalReviewCount=0,searchWarning='';
- let scoreIndex=null,scoreData=null,allComplexes=[],regionRows=new Map(),scoreCache=new Map(),scoreRanks=new Map(),scoreKey='';
+ let scoreIndex=null,scoreData=null,allComplexes=[],regionRows=new Map(),scoreCache=new Map(),scoreRanks=new Map(),scoreKey='',rankGroups=null,commonRanks=new Map(),commonRankKey='';
  let catalog=null,provinceId='r00',provinceName='서울특별시',regionLoadId=0,seoulFacilities=[],overviewPending=false;
  const map=L.map('realMap',{zoomControl:false,preferCanvas:true,maxZoom:19}).setView([37.558,126.995],12);
  // CARTO Positron (OSM 기반 벡터 배경). 이름 라벨은 한글로 표시한다.
@@ -263,12 +263,17 @@
   $('.score-value b').textContent=known?result.total.toFixed(1):'—';
   $('.score-description').textContent='내 조건 기준 맞춤 적합도';
   $$('.score-meter i').forEach((bar,i)=>{bar.classList.toggle('off',!known||result.total<(i+1)*10);});
-  $('.score-foot').innerHTML='<span>'+ (known?'선택 범위 · 우선순위 반영':result.status==='no_selection'?'진료과목이나 약국을 선택해 주세요.':'보행 계산 자료 확인 필요')+'</span><span>'+(known?'q = 0.8':'')+'</span>';
+  $('.score-foot').innerHTML='<span>'+ (known?'선택 범위 · 우선순위 반영':result.status==='no_selection'?'진료과목이나 약국을 선택해 주세요.':'보행 계산 자료 확인 필요')+'</span>';
   const common=indexedCommonMedicalScore(selected.id,getConditions(),scoreIndex,scoreData);
   let commonRow=$('#commonMedicalScore');if(!commonRow){commonRow=document.createElement('p');commonRow.id='commonMedicalScore';commonRow.className='common-medical-score';box.append(commonRow);}
   const minutes=getConditions().walkMode==='combined'?20:getConditions().walkMinutes;
   commonRow.textContent=common.total==null?'공통 의료점수 · 계산 자료 확인 필요':`공통 의료점수 ${common.total.toFixed(1)}점 · ${minutes}분`;
   commonRow.title='13개 진료과목과 약국의 동일 비중 평균 · 공통 보행속도 1.32m/s 기준';
+  const rankKey=String(minutes);
+  if(rankKey!==commonRankKey){commonRanks=medicalCommonRanks(allComplexes,getConditions(),scoreIndex,scoreData,rankGroups);commonRankKey=rankKey;}
+  let rankRow=$('#commonMedicalRank');if(!rankRow){rankRow=document.createElement('p');rankRow.id='commonMedicalRank';rankRow.className='common-medical-rank';commonRow.after(rankRow);}
+  rankRow.textContent=medicalCommonRankText(commonRanks.get(selected.id));
+  rankRow.title='같은 행정동의 점수 계산 가능한 전체 분석 단지를 비교해요. 예산·면적·진료과목 선택과 무관하며, 선택 보행시간의 공통 의료점수 기준이에요. 동점은 같은 비율로 표시하며 동점 단지를 모두 포함해요. 2025년 실거래가 있는 분석 단지 기준 · 행정동 경계 2026.07';
   let detail=$('#scoreBreakdown');if(!detail){detail=document.createElement('details');detail.id='scoreBreakdown';detail.className='score-breakdown';box.append(detail);}
   detail.hidden=!known;detail.innerHTML='<summary>과목별 점수와 가중치</summary>'+result.perDepartment.map(d=>`<p><span>${escapeHtml(d.department)} <small>${(d.weight*100).toFixed(1)}%</small></span><b>${d.score.toFixed(1)}점</b></p>`).join('');
  }
@@ -435,7 +440,7 @@
   $('#comparePersona').textContent='2025년 동일 단지·전용면적별 실거래 중앙값';
   $('.modal-card h2').textContent='선택한 단지 한 눈에 보기';
   $('.modal-card thead tr').innerHTML='<th>비교 기준</th>'+list.map(c=>'<th>'+escapeHtml(c.name)+'</th>').join('');
-  const rows=[['시군구',...list.map(comparisonRegion)],['대표 전용면적',...list.map(c=>{const area=primaryPrice(c)?.area;return area==null?'—':`${area}㎡ (${(Number(area)/3.305785).toFixed(1)}평)`;})],['실거래 중앙값',...list.map(c=>money(primaryPrice(c).median))],['전용면적 평당 중앙값',...list.map(c=>{const p=primaryPrice(c);return p&&Number.isFinite(p.median)&&p.area>0?Math.round(p.median*3.305785/p.area).toLocaleString('ko-KR')+'만 원/평':'—';})],['집계 건수',...list.map(c=>primaryPrice(c).count+'건')],['건축연도',...list.map(c=>c.builtYears?`${c.builtYears}년`:'정보 없음')],['공통 의료점수',...list.map(c=>{const common=indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData);return common.total==null?'계산 자료 확인 필요':common.total.toFixed(1)+'점';})],['맞춤 적합도',...list.map(c=>scoreText(c))],['의료 접근성 · 행정동 내 상위 비율',...list.map(()=> '비교 기준 확정 전')],['3차 병원 · 차량 30분 내(추정)',...list.map(c=>tertiaryText(c))]];
+  const rows=[['시군구',...list.map(comparisonRegion)],['대표 전용면적',...list.map(c=>{const area=primaryPrice(c)?.area;return area==null?'—':`${area}㎡ (${(Number(area)/3.305785).toFixed(1)}평)`;})],['실거래 중앙값',...list.map(c=>money(primaryPrice(c).median))],['전용면적 평당 중앙값',...list.map(c=>{const p=primaryPrice(c);return p&&Number.isFinite(p.median)&&p.area>0?Math.round(p.median*3.305785/p.area).toLocaleString('ko-KR')+'만 원/평':'—';})],['집계 건수',...list.map(c=>primaryPrice(c).count+'건')],['건축연도',...list.map(c=>c.builtYears?`${c.builtYears}년`:'정보 없음')],['공통 의료점수',...list.map(c=>{const common=indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData);return common.total==null?'계산 자료 확인 필요':common.total.toFixed(1)+'점';})],['맞춤 적합도',...list.map(c=>scoreText(c))],['의료 접근성 · 행정동 내 상위 비율',...list.map(c=>medicalCommonRankText(commonRanks.get(c.id)))],['3차 병원 · 차량 30분 내(추정)',...list.map(c=>tertiaryText(c))]];
   refreshScores();const knownScores=list.map(c=>scoreFor(c).total).filter(Number.isFinite),best=knownScores.length?Math.max(...knownScores):null;
   const commonScores=list.map(c=>indexedCommonMedicalScore(c.id,getConditions(),scoreIndex,scoreData).total),knownCommon=commonScores.filter(Number.isFinite),bestCommon=knownCommon.length?Math.max(...knownCommon):null;
   $('#compareBody').innerHTML=rows.map(row=>'<tr>'+row.map((value,i)=>{
@@ -460,9 +465,9 @@
  $('#provinceSelect').onchange=()=>{$('#region').value='';regionUnset=true;markDirty();loadProvince($('#provinceSelect').value);};
  try{
   status('전국 지역 목록과 보행망을 준비하고 있어요.');
-  const [catalogResponse,medicalResponse,accessResponse]=await Promise.all([fetch('./data/national/catalog.json'),fetch('./data/facilities.json'),fetch('./data/national/medical_access.json?v=repo-map-k2-20261213')]);
+  const [catalogResponse,medicalResponse,accessResponse,rankResponse]=await Promise.all([fetch('./data/national/catalog.json'),fetch('./data/facilities.json'),fetch('./data/national/medical_access.json?v=repo-map-k2-20261213'),fetch('./data/national/medical_rank_groups.json?v=admin-rank-20261213').catch(()=>null)]);
   if(!catalogResponse.ok||!medicalResponse.ok||!accessResponse.ok)throw Error('단지·의료 조건 검색 자료를 읽지 못했어요. 새로고침해 주세요.');
-  [catalog,seoulFacilities,medicalAccess]=await Promise.all([catalogResponse.json(),medicalResponse.json(),accessResponse.json()]);facilities=seoulFacilities;
+  [catalog,seoulFacilities,medicalAccess]=await Promise.all([catalogResponse.json(),medicalResponse.json(),accessResponse.json()]);facilities=seoulFacilities;rankGroups=rankResponse?.ok?await rankResponse.json():null;
   status('전국 의료 적합도 자료를 불러오고 있어요.');
   const scoreManifestUrl=new URL('./data/national/medical_scores.json?v=score-parts-k2-20261213',location.href);
   const [scoreManifest,batches]=await Promise.all([fetch(scoreManifestUrl),Promise.all(catalog.regions.map(async r=>{const response=await fetch(r.url);if(!response.ok)throw Error('지역 단지 자료를 읽지 못했어요.');const rows=await response.json();regionRows.set(r.id,rows);return rows;}))]);

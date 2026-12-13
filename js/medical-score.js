@@ -56,3 +56,26 @@ async function loadMedicalScoreData(index,baseUrl,fetcher=fetch){
  for(const buffer of buffers){bytes.set(new Uint8Array(buffer),offset);offset+=buffer.byteLength;}
  return new Float64Array(bytes.buffer);
 }
+// Compare all scored site complexes in the same administrative dong, independent of search filters.
+// Inclusive upper percentile: tied scores occupy the same band; all ties yields top 100%.
+function medicalCommonRanks(complexes,conditions,index,data,groups){
+ const pools=new Map(),ranks=new Map();if(!groups)return ranks;
+ for(const c of complexes){const code=groups.complexGroups[c.id],score=indexedCommonMedicalScore(c.id,conditions,index,data).total;
+  if(!code||!Number.isFinite(score))continue;
+  if(!pools.has(code))pools.set(code,[]);pools.get(code).push({id:c.id,score});
+ }
+ for(const [code,rows] of pools){
+  rows.sort((a,b)=>b.score-a.score);
+  for(let i=0;i<rows.length;){let end=i+1;while(end<rows.length&&Math.abs(rows[end].score-rows[i].score)<1e-9)end++;
+   const info={name:groups.groups[code],count:rows.length,rank:i+1,ties:end-i,upperPercent:100*end/rows.length};
+   for(let j=i;j<end;j++)ranks.set(rows[j].id,info);i=end;
+  }
+ }
+ return ranks;
+}
+function medicalCommonRankText(info){
+ if(!info)return '행정동 내 순위 · 비교 자료 확인 필요';
+ if(info.count<2)return `${info.name} · 비교 단지 1개로 순위 제공 안 함`;
+ const percent=Math.min(100,Math.max(.1,Math.ceil(info.upperPercent*10-1e-9)/10));
+ return `${info.name} 내 상위 ${percent}% · ${info.count}개 단지 기준${info.ties>1?' · 동점 포함':''}`;
+}

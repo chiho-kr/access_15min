@@ -115,3 +115,5 @@
 .score-breakdown{margin-top:12px;font-size:11px;color:#666}.score-breakdown summary{cursor:pointer;color:#a97838}.score-breakdown p{display:flex;justify-content:space-between;gap:10px;margin:9px 0 0}.score-breakdown small{color:#8c918f;margin-left:5px}.candidate-score{display:block;margin-top:6px;color:#a76c24;font-size:10px}.score-box:not(.score-pending) .score-letter{background:#ff9000;color:white}.score-box:not(.score-pending) .score-meter i:not(.off){background:#ffb452}.score-box:not(.score-pending) .score-meter i.off{background:#f1e8dc}
 
 .common-medical-score{margin:12px 0 0;padding-top:10px;border-top:1px solid #f0e4d3;color:#796c58;font-size:11px;line-height:1.5}
+
+.common-medical-rank{margin:5px 0 0;color:#8c7c67;font-size:11px;line-height:1.6;word-break:keep-all}
