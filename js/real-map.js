@@ -464,9 +464,10 @@
   if(!catalogResponse.ok||!medicalResponse.ok||!accessResponse.ok)throw Error('단지·의료 조건 검색 자료를 읽지 못했어요. 새로고침해 주세요.');
   [catalog,seoulFacilities,medicalAccess]=await Promise.all([catalogResponse.json(),medicalResponse.json(),accessResponse.json()]);facilities=seoulFacilities;
   status('전국 의료 적합도 자료를 불러오고 있어요.');
-  const [scoreManifest,scoreBinary,batches]=await Promise.all([fetch('./data/national/medical_scores.json?v=repo-map-k2-20261213'),fetch('./data/national/medical_scores.bin?v=repo-map-k2-20261213'),Promise.all(catalog.regions.map(async r=>{const response=await fetch(r.url);if(!response.ok)throw Error('지역 단지 자료를 읽지 못했어요.');const rows=await response.json();regionRows.set(r.id,rows);return rows;}))]);
-  if(!scoreManifest.ok||!scoreBinary.ok)throw Error('의료 적합도 자료를 읽지 못했어요. 새로고침해 주세요.');
-  scoreIndex=await scoreManifest.json();if(scoreIndex.model!=='nearest-choice-70-30-k2')throw Error('새 점수 자료가 일치하지 않아요. 새로고침해 주세요.');scoreData=new Float64Array(await scoreBinary.arrayBuffer());
+  const scoreManifestUrl=new URL('./data/national/medical_scores.json?v=score-parts-k2-20261213',location.href);
+  const [scoreManifest,batches]=await Promise.all([fetch(scoreManifestUrl),Promise.all(catalog.regions.map(async r=>{const response=await fetch(r.url);if(!response.ok)throw Error('지역 단지 자료를 읽지 못했어요.');const rows=await response.json();regionRows.set(r.id,rows);return rows;}))]);
+  if(!scoreManifest.ok)throw Error('의료 적합도 자료를 읽지 못했어요. 새로고침해 주세요.');
+  scoreIndex=await scoreManifest.json();if(scoreIndex.model!=='nearest-choice-70-30-k2')throw Error('새 점수 자료가 일치하지 않아요. 새로고침해 주세요.');scoreData=await loadMedicalScoreData(scoreIndex,scoreManifestUrl);
   if(scoreData.length!==scoreIndex.shape.reduce((n,v)=>n*v,1))throw Error('의료 적합도 자료 크기가 맞지 않아요.');
   scoreIndex.offsets=new Map(scoreIndex.complexIds.map((id,i)=>[id,i]));allComplexes=batches.flat();for(const c of allComplexes)byId.set(c.id,c);
 

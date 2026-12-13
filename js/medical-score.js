@@ -39,3 +39,20 @@ function indexedCommonMedicalScore(id,conditions,index,data){
  }
  return {status:'ready',total:total/index.departments.length};
 }
+
+// Concatenate manifest-ordered parts without changing Float64 score values.
+async function loadMedicalScoreData(index,baseUrl,fetcher=fetch){
+ const expected=index.shape.reduce((n,v)=>n*v,1)*8;
+ if(!Array.isArray(index.parts)||!index.parts.length||index.parts.reduce((n,p)=>n+p.byteLength,0)!==expected)throw Error('의료 적합도 파일 목록이 맞지 않아요. 새로고침해 주세요.');
+ const buffers=await Promise.all(index.parts.map(async part=>{
+  if(!Number.isSafeInteger(part.byteLength)||part.byteLength<=0||part.byteLength%8!==0)throw Error('의료 적합도 파일 크기가 맞지 않아요.');
+  const response=await fetcher(new URL(part.file,baseUrl));
+  if(!response.ok)throw Error('의료 적합도 자료를 읽지 못했어요. 새로고침해 주세요.');
+  const buffer=await response.arrayBuffer();
+  if(buffer.byteLength!==part.byteLength)throw Error('의료 적합도 자료 크기가 맞지 않아요. 새로고침해 주세요.');
+  return buffer;
+ }));
+ const bytes=new Uint8Array(expected);let offset=0;
+ for(const buffer of buffers){bytes.set(new Uint8Array(buffer),offset);offset+=buffer.byteLength;}
+ return new Float64Array(bytes.buffer);
+}
