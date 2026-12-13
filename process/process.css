@@ -22,7 +22,7 @@
   /* 차례 */
   nav.toc { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.94);
     border-block: 1px solid var(--line); backdrop-filter: blur(6px); }
-  nav.toc ol { max-width: var(--wide); margin: 0 auto; padding: .55rem 1.25rem; list-style: none;
+  nav.toc ol { max-width: var(--text); margin: 0 auto; padding: .55rem 1.25rem; list-style: none;
     display: flex; gap: 1.4rem; overflow-x: auto; white-space: nowrap; font-size: .85rem; }
   nav.toc a { text-decoration: none; color: var(--muted); }
   nav.toc a:hover, nav.toc a.on { color: var(--fg); }
@@ -30,7 +30,7 @@
 
   /* 본문 */
   .p-body > section { padding: 3.5rem 1.25rem 1rem; scroll-margin-top: 2.5rem; }
-  .p-body > section > * { max-width: var(--text); margin-inline: auto; }
+  .p-body > section > * { max-width: calc(var(--text) - 2.5rem); margin-inline: auto; }
   .num { display: block; font-size: .8rem; font-weight: 700; color: var(--orange); letter-spacing: .08em; }
   h2 { font-size: 1.65rem; line-height: 1.35; margin: .2rem auto 1.4rem; letter-spacing: -.02em; }
   h3 { font-size: 1.25rem; margin: 3rem auto .8rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
@@ -188,3 +188,138 @@
   .pm-range output { min-width: 13em; font-weight: 600; font-variant-numeric: tabular-nums; }
   @media (max-width: 700px) { .pm-go { margin-left: 0; } .pm-legend ul { display: block; } }
 }
+
+/* Overlapping article clippings. Padding keeps the captured text clear of overlaps. */
+.process-view .news-scrapbook{max-width:58rem;margin-block:2.2rem 2.5rem}
+.process-view .news-clippings{padding:1.1rem 1.2rem 1.4rem;isolation:isolate}
+.process-view .news-clipping{position:relative;padding:16px 18px;background:#fff;border:1px solid #e8e4df;box-shadow:0 7px 24px #42372815;margin-top:-8px}
+.process-view .news-clipping img{display:block;width:100%;height:auto;border:0;border-radius:0}
+.process-view .clipping-headline{width:79%;margin-left:1%;transform:rotate(-1.8deg);z-index:1}
+.process-view .clipping-intro{width:87%;margin-left:12%;transform:rotate(1.2deg);z-index:2}
+.process-view .clipping-example{width:89%;margin-left:2%;transform:rotate(-.8deg);z-index:3}
+.process-view .clipping-pinpoint{width:82%;margin-left:16%;transform:rotate(1.5deg);z-index:4}
+.process-view .news-sources{display:flex;flex-wrap:wrap;gap:.35rem 1rem;max-width:42rem;margin:1.2rem auto 0;padding-inline:1.2rem;font-size:.78rem}
+@media(max-width:700px){
+ .process-view .news-clippings{padding:.8rem .4rem 1rem}
+ .process-view .news-clipping{padding:12px 10px;margin-top:-5px}
+ .process-view .clipping-headline{width:91%;margin-left:0}
+ .process-view .clipping-intro{width:94%;margin-left:5%}
+ .process-view .clipping-example{width:96%;margin-left:0}
+ .process-view .clipping-pinpoint{width:93%;margin-left:6%}
+}
+
+/* Vertical profile cards with each journey outside its card. */
+.process-view .p-body > section > .persona-gallery{max-width:var(--wide);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-block:1.6rem 3rem;align-items:start}
+.process-view .persona-scenario{min-width:0;display:flex;flex-direction:column;gap:25px}
+.process-view .persona-profile{border:1px solid #f0d9bd;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 5px 20px #50402a06}
+.process-view .persona-profile-head{height:auto;display:flex;gap:13px;align-items:center;padding:24px 20px 17px;background:#fff7ed;border:0}
+.process-view .persona-portrait{width:66px;height:66px;flex-shrink:0;border-radius:50%;background:#e7d5cb;object-fit:contain}
+.process-view .persona-scenario:nth-child(2) .persona-portrait{background:#c5ded2}
+.process-view .persona-scenario:nth-child(3) .persona-portrait{background:#dcd3eb}
+.process-view .persona-eyebrow{display:block;font-size:11px;font-weight:700;color:#b66b08;letter-spacing:.02em;margin-bottom:5px}
+.process-view .persona-profile-head h4{margin:0;font-size:21px;line-height:1.4;letter-spacing:-.04em;color:#252a2e}
+.process-view .persona-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:0;padding:0 20px 22px;background:#fff7ed}
+.process-view .persona-facts div{min-width:0}
+.process-view .persona-facts dt{font-size:11px;color:#998b78;margin-bottom:2px}
+.process-view .persona-facts dd{margin:0;font-size:13px;font-weight:650;line-height:1.5;color:#5b4a36}
+.process-view .persona-profile-body{padding:5px 20px 23px}
+.process-view .persona-topic{padding-top:20px}
+.process-view .persona-topic + .persona-topic{margin-top:19px;border-top:1px solid #f0ebe4}
+.process-view .persona-topic h5{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.55;margin:0 0 10px;font-weight:750;color:#31383b}
+.process-view .persona-topic h5 span{font-size:11px;font-weight:700;color:#d78010}
+.process-view .persona-topic ul{margin:0;padding-left:16px;font-size:13px;line-height:1.8;color:#657077}
+.process-view .persona-topic li + li{margin-top:8px}
+.process-view .persona-topic li::marker{color:#d9bd98}
+.process-view .persona-journey{padding:0 4px}
+.process-view .persona-journey h4{margin:0 0 18px;font-size:16px;line-height:1.5;font-weight:750}
+.process-view .persona-journey h4 span{display:block;font-size:11px;font-weight:400;color:#92999b;margin-top:3px}
+.process-view .persona-journey ol{list-style:none;padding:0;margin:0}
+.process-view .persona-journey li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding-bottom:22px}
+.process-view .persona-journey li:not(:last-child)::before{content:"";position:absolute;left:15.5px;top:32px;bottom:0;border-left:1px solid #f1d7b6}
+.process-view .journey-number{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff3e1;color:#cd7808;border:1px solid #f5dfc0;font-size:11px;font-weight:750;z-index:1}
+.process-view .persona-journey h5{font-size:13px;line-height:1.6;margin:2px 0 5px;font-weight:700;color:#3d464b}
+.process-view .persona-journey p{font-size:12px;line-height:1.8;color:#7d878c;margin:0}
+@supports(grid-template-rows:subgrid){
+ .process-view .persona-gallery{align-items:stretch}
+ .process-view .persona-scenario{display:grid;grid-template-rows:subgrid;grid-row:span 2}
+}
+@media(max-width:1000px){
+ .process-view .p-body > section > .persona-gallery{max-width:calc(var(--text) - 2.5rem);grid-template-columns:1fr;gap:42px}
+ .process-view .persona-scenario{display:flex;gap:24px}
+ .process-view .persona-profile-head{padding:25px 26px 18px}
+ .process-view .persona-facts{padding:0 26px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .process-view .persona-profile-body{padding:4px 26px 26px}
+ .process-view .persona-topic ul{font-size:14px}
+ .process-view .persona-journey p{font-size:13px}
+}
+
+/* Click-through card deck; the active journey stays below, outside the cards. */
+.process-view .p-body > section > .persona-gallery.is-deck{display:block;max-width:46rem;margin-block:1.5rem 3rem}
+.process-view .persona-deck-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 22px;margin-bottom:27px}
+.process-view .persona-deck-toolbar p{margin:0;color:#939087;font-size:12px;line-height:1.6}
+.process-view .persona-deck-controls{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.process-view .persona-deck-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #eee5da;color:#a0763e;background:#fff;font-size:15px;line-height:1}
+.process-view .persona-deck-controls button:hover{background:#fff3e1;border-color:#f5ca94}
+.process-view .persona-counter{font-size:11px;color:#8d8375;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:40px;text-align:center}
+.process-view .persona-stack{display:grid;isolation:isolate;margin:0 22px 35px;position:relative}
+.process-view .persona-stack .persona-profile{grid-area:1/1;min-width:0;cursor:pointer;transition:transform .3s ease,box-shadow .3s ease;border-radius:20px;transform-origin:50% 20%;box-shadow:0 8px 25px #5843240b;outline-offset:5px}
+.process-view .persona-stack .persona-profile[data-position="0"]{position:relative;z-index:3;transform:translate(0,0);box-shadow:0 10px 35px #58432410}
+.process-view .persona-stack .persona-profile[data-position="1"]{z-index:2;transform:translate(12px,12px) rotate(1.2deg) scale(.99);pointer-events:none}
+.process-view .persona-stack .persona-profile[data-position="2"]{z-index:1;transform:translate(-12px,24px) rotate(-1.1deg) scale(.98);pointer-events:none}
+.process-view .persona-stack .persona-profile[data-position="0"]:hover{box-shadow:0 12px 38px #58432419}
+.process-view .persona-stack .persona-profile-head{padding:32px 40px 14px;gap:16px}
+.process-view .persona-stack .persona-portrait{width:84px;height:84px;transform:translateX(-6px)}
+.process-view .persona-stack .persona-profile[data-persona="b"] .persona-portrait{background:#c5ded2}
+.process-view .persona-stack .persona-profile[data-persona="c"] .persona-portrait{background:#dcd3eb}
+.process-view .persona-stack .persona-facts{grid-template-columns:repeat(4,minmax(0,1fr));padding:0 40px 23.2px;gap:14px}
+.process-view .persona-stack .persona-profile-body{padding:7px 40px 32px}
+.process-view .persona-stack .persona-topic ul{font-size:14px;line-height:1.85}
+.process-view .persona-stack .persona-topic + .persona-topic{margin-top:17px}
+.process-view .persona-stack .persona-topic li + li{margin-top:5px}
+.process-view .persona-deck-dots{display:flex;justify-content:center;gap:9px;margin-bottom:30px}
+.process-view .persona-deck-dots button{width:8px;height:8px;min-width:0;padding:0;border:0;border-radius:50%;background:#e4ded5;transition:background .2s, width .2s}
+.process-view .persona-deck-dots button[aria-pressed="true"]{background:#ff9000;width:23px;border-radius:5px}
+.process-view .persona-journeys{margin:0 22px;padding-top:22px;border-top:1px solid #eee7dd}
+.process-view .persona-journeys .persona-journey[hidden]{display:none}
+.process-view .persona-journeys .persona-journey{padding:0}
+.process-view .persona-journeys .persona-journey h4{font-size:18px}
+.process-view .persona-journeys .persona-journey h5{font-size:15px}
+.process-view .persona-journeys .persona-journey p{font-size:14px}
+@media(max-width:700px){
+ .process-view .persona-deck-toolbar{padding:0 12px;gap:8px}
+ .process-view .persona-deck-toolbar p{font-size:11px}
+ .process-view .persona-stack{margin-inline:16px}
+ .process-view .persona-stack .persona-profile-head{padding:30px 26px 18px}
+ .process-view .persona-stack .persona-facts{grid-template-columns:1fr 1fr;padding:0 26px 24px}
+ .process-view .persona-stack .persona-profile-body{padding:7px 26px 28px}
+ .process-view .persona-journeys{margin-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){.process-view .persona-stack .persona-profile,.process-view .persona-deck-dots button{transition:none}}
+
+/* Larger profile details in the same header space; circle overshoot aligns optically. */
+.process-view .persona-stack .persona-eyebrow{font-size:12px}
+.process-view .persona-stack .persona-profile-head h4{font-size:25px}
+.process-view .persona-stack .persona-facts dt{font-size:12px}
+.process-view .persona-stack .persona-facts dd{font-size:15px}
+@media(max-width:700px){
+ .process-view .persona-stack .persona-profile-head{padding-top:24px;padding-bottom:12px}
+ .process-view .persona-stack .persona-facts{padding-bottom:14.4px}
+}
+
+/* Fix outer items to the card insets and distribute equal space between content widths. */
+.process-view .persona-stack .persona-facts,.process-view .persona-stack .persona-profile[data-persona="b"] .persona-facts{display:flex;justify-content:space-between;gap:0}
+.process-view .persona-stack .persona-facts > div{flex:0 0 auto;min-width:0}
+.process-view .persona-stack .persona-facts dd{white-space:nowrap}
+@media(max-width:700px){
+ .process-view .persona-stack .persona-facts,.process-view .persona-stack .persona-profile[data-persona="b"] .persona-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .process-view .persona-stack .persona-facts .persona-needs{grid-column:1 / -1}
+}
+
+.process-view .service-steps > div{padding:1.1rem 1.1rem 1.2rem;background:#fff}
+.process-view .service-steps p{font-size:13px;line-height:1.9;color:#727d83;margin:.6rem 0 0}
+.process-view .service-try{margin-block:1.8rem 2.5rem}
+.process-view .service-try-button{display:inline-flex;align-items:center;gap:24px;border:0;border-radius:8px;background:#ff9000;color:#fff;font-size:15px;font-weight:700;padding:13px 22px;line-height:1.5}
+.process-view .service-try-button span{font-size:20px;line-height:1}
+.process-view .service-try-button:hover{background:#ee8400}
+
+.process-view .service-steps > div::before{background:var(--orange);color:#fff}

@@ -2,9 +2,9 @@
      '작성 필요' 칸(class="todo")을 채워 나가면 된다. 지도·그래프는 process/maps.js 가 그리고 자료는 process/data/ 에 있다. -->
 <div class="p-top">
   <div class="kicker">걸어서 15분 의료 접근성</div>
-  <h1>의세권은 실재하는가 <small style="font-size:1rem;color:var(--muted);font-weight:500">(가제)</small></h1>
-  <p class="lede">병의원이 가까운 집이 따로 있다는 말은 사실인가. 전국 100m 격자와 보행 도로망으로 계산한 접근성을 행정동 단위로 비교하고, 그 차이를 이사할 곳을 고르는 데 쓸 수 있게 만든 서비스를 소개한다.</p>
-  <div class="meta">팀명 · 작성자 · 날짜 <span class="owner">작성 필요</span></div>
+  <h1>살 곳을 고르는 새로운 기준,<br>의료 접근성</h1>
+  <p class="lede">내게 필요한 병원이 가까운 집은 어디에 있을까? 이 프로젝트는 의료기관과 주거지의 관계를 살펴보고, 보행 도로망을 따라 계산한 의료 접근성이 지역마다 어떻게 다른지 분석한다. 이를 바탕으로 예산과 필요한 진료과목, 개인의 보행 조건에 맞춰 단지별 의료 적합도를 확인하고 비교할 수 있는 주거 탐색 서비스 ‘의세권’을 제안한다.</p>
+  <div class="meta">팀명: 운명공동체<br>팀원: 강치호 김연수 이아현</div>
 </div>
 <nav class="toc" aria-label="차례">
   <ol>
@@ -20,21 +20,26 @@
 <!-- ───────────── 1 ───────────── -->
 <section id="s1">
   <span class="num">1</span>
-  <h2>'의세권'이라는 말이 나온 이유</h2>
+  <h2>의세권이란?</h2>
 
-  <blockquote>
-    (기사 인용문 자리)
-    <cite>매체명, 기사 제목, 날짜, 링크</cite>
-  </blockquote>
+  <figure class="news-scrapbook">
+    <div class="news-clippings" aria-label="의세권을 다룬 기사 스크랩">
+      <div class="news-clipping clipping-headline"><img src="./process/img/news-mk-headline.png" width="1344" height="388" alt="매일경제 기사 제목: 초고령사회의 주거 선택과 의세권" decoding="async"></div>
+      <div class="news-clipping clipping-intro"><img src="./process/img/news-mk-intro.png" width="1416" height="236" alt="매일경제 기사 본문 중 의료 인프라와 주거 입지에 관한 설명" decoding="async"></div>
+      <div class="news-clipping clipping-example"><img src="./process/img/news-mk-example.png" width="1436" height="494" alt="매일경제 기사 본문 중 병원 인근 아파트 거래 사례" decoding="async"></div>
+      <div class="news-clipping clipping-pinpoint"><img src="./process/img/news-pinpoint-headline.png" width="1424" height="268" alt="핀포인트뉴스 기사 제목: 병원 옆 의세권 아파트를 잡아라" decoding="async"></div>
+    </div>
+    <figcaption class="news-sources">기사 출처
+      <a href="https://www.mk.co.kr/news/realestate/12193441" target="_blank" rel="noopener noreferrer">매일경제 · 기사 원문 ↗</a>
+      <a href="https://www.pinpointnews.co.kr/news/articleView.html?idxno=230648" target="_blank" rel="noopener noreferrer">핀포인트뉴스 · 기사 원문 ↗</a>
+    </figcaption>
+  </figure>
 
-  <div class="todo">
-    <ul>
-      <li>'의세권' 기사 1~2건: 인용문, 출처, 날짜</li>
-      <li>배경: 이 말이 왜 쓰이기 시작했는지 (고령화, 지역 의료 공백 등, 근거 자료와 함께)</li>
-      <li>필요성: 집을 고를 때 의료 접근성을 확인할 수단이 없다는 점</li>
-      <li>이 글의 질문 한 문장으로 마무리 → 2장으로 연결</li>
-    </ul>
-  </div>
+  <p>하지만 집을 고르는 입장에서는 ‘병원이 가까운 집’이 어디인지 판단하기가 쉽지 않다. 지도에서 병원 위치를 찾을 수는 있어도, 그곳이 나에게 필요한 진료과목을 제공하는지, 실제 보행로를 따라 얼마나 걸리는지, 주변에 다른 선택지는 얼마나 있는지까지 여러 주거지를 같은 기준으로 비교하려면 추가적인 확인이 필요하다.</p>
+
+  <p>의료 접근성을 주거 선택에 활용하려면, 막연한 ‘병원 인근’이라는 설명을 실제로 비교할 수 있는 정보로 바꿔야 한다. 그렇다면 기사에서 말하는 <strong>‘의세권’은 실제로 존재할까?</strong> 병의원과의 접근성이 주거지의 가치와 어떤 관계를 갖는지부터 살펴보자.</p>
+
+
 </section>
 
 <!-- ───────────── 2 ───────────── -->
@@ -279,25 +284,141 @@
 <!-- ───────────── 4 ───────────── -->
 <section id="s4">
   <span class="num">4</span>
-  <h2>서비스: 조건에 맞는 동네 찾기</h2>
+  <h2>내 조건에 맞는 동네 탐색하기</h2>
 
-  <div class="todo">
-    <ul><li>서비스 이름, 한 줄 소개, 주소(링크)</li></ul>
+  <p>본 서비스는 이사할 지역 혹은 집을 고를 때 가격과 면적뿐 아니라 내게 필요한 의료시설까지의 접근성을 함께 비교할 수 있도록 돕는 주거 탐색 서비스이다. 2025년 아파트 실거래 자료를 바탕으로 예산과 면적에 맞는 단지를 찾고, 실제 보행 도로망으로 계산한 의료시설 접근성과 개인의 우선순위를 반영한 맞춤 적합도를 제공한다. 관심 있는 단지를 저장하거나 나란히 비교하여 나에게 맞는 주거 후보를 좁혀갈 수 있다.</p>
+
+  <div class="steps service-steps">
+    <div><h4>조건 설정</h4><p>희망 지역과 예산, 전용면적을 정한다. 연령과 보행시간을 설정하고, 필요한 진료과목·약국을 선택해 우선순위를 매긴다. 지역을 정하지 않고 전국에서 탐색할 수도 있다.</p></div>
+    <div><h4>검색</h4><p>주거 조건에 맞는 단지 중 선택한 모든 진료과목·약국에 보행시간 안에 접근할 수 있는 곳을 찾는다. 1·2차 선택으로 인정할 의료기관 유형을 정하고, 지도에서 단지와 주변 시설을 확인한다.</p></div>
+    <div><h4>적합도 제공</h4><p>과목별 최근접 접근성 70%와 추가 선택지 30%로 점수를 계산하고, 내 우선순위 가중치를 반영해 맞춤 적합도를 보여준다. 공통 의료점수와 행정동 내 상위 비율도 확인하고, 최대 5개 단지를 비교할 수 있다.</p></div>
   </div>
 
-  <div class="steps">
-    <div><h4>조건 설정</h4><div class="todo">입력 항목 (예산, 지역, 필요한 진료과 등)과 화면</div></div>
-    <div><h4>검색</h4><div class="todo">무엇을 대상으로 어떻게 걸러내는지</div></div>
-    <div><h4>적합도 제공</h4><div class="todo">적합도 계산 방식, 결과 화면</div></div>
-  </div>
+  <div class="service-try"><button type="button" class="service-try-button" id="tryExplore">직접 해보기 <span aria-hidden="true">↗</span></button></div>
 
-  <div class="todo fig">서비스 화면 캡처 또는 시연 영상 자리</div>
-
-  <h3>누가 어떻게 쓰는가</h3>
-  <div class="personas">
-    <div><h4>페르소나 1</h4><div class="todo">이름·상황·필요 → 서비스에서 고른 조건 → 결과</div></div>
-    <div><h4>페르소나 2</h4><div class="todo">이름·상황·필요 → 조건 → 결과</div></div>
-    <div><h4>페르소나 3</h4><div class="todo">(필요하면)</div></div>
+  <h3>페르소나별 시나리오 탐색</h3>
+  <div class="persona-gallery">
+    <article class="persona-scenario" aria-labelledby="persona-a-title">
+      <div class="persona-profile">
+        <header class="persona-profile-head">
+          <img class="persona-portrait" src="./process/img/persona-a.png" width="1254" height="1254" alt="" loading="lazy">
+          <div><span class="persona-eyebrow">사용자 시나리오 A</span><h4 id="persona-a-title">은퇴한 고령자</h4></div>
+        </header>
+        <dl class="persona-facts">
+          <div><dt>연령</dt><dd>74세</dd></div>
+          <div><dt>가구</dt><dd>1인 가구</dd></div>
+          <div><dt>예산</dt><dd>5억 원 이하</dd></div>
+          <div><dt>이동</dt><dd>도보 중심</dd></div>
+          <div class="persona-needs"><dt>필요 과목</dt><dd>내과 · 정형외과</dd></div>
+        </dl>
+        <div class="persona-profile-body">
+          <section class="persona-topic"><h5><span>01</span>상황</h5><ul>
+            <li>배우자와 사별한 74세 은퇴자로, 이사를 앞두고 있다.</li>
+            <li>고혈압과 관절 질환으로 내과와 정형외과를 정기적으로 방문한다.</li>
+            <li>노후를 보낼 집을 찾고 있으며, 동행자 없이 혼자 통원할 수 있을지 걱정이다.</li>
+          </ul></section>
+          <section class="persona-topic"><h5><span>02</span>기존 탐색에서의 어려움</h5><ul>
+            <li>자녀의 차를 타고 동네를 둘러봐도 실제로 걸어 다닐 수 있을지 알기 어렵다.</li>
+            <li>상가에 병원이 많아도 어느 곳이 가장 가까운지 파악하기 어렵다.</li>
+          </ul></section>
+          <section class="persona-topic"><h5><span>03</span>찾고 싶은 집</h5><ul>
+            <li>보행 능력이 지금보다 낮아져도 혼자 일상적으로 통원할 수 있는 주거지</li>
+            <li>예산 조건을 충족하는 주거지</li>
+          </ul></section>
+        </div>
+      </div>
+      <section class="persona-journey" aria-labelledby="journey-a-title">
+        <h4 id="journey-a-title">유저저니 <span>조건 설정부터 후보 비교까지</span></h4>
+        <ol>
+          <li><span class="journey-number">01</span><div><h5>조건 입력</h5><p>희망 지역, 면적, 예산 조건으로 검색한다.</p></div></li>
+          <li><span class="journey-number">02</span><div><h5>이동 능력 반영</h5><p>70대 기본 보행속도를 기준으로 보행권을 계산한다.</p></div></li>
+          <li><span class="journey-number">03</span><div><h5>의료시설 확인</h5><p>15분 생활권 내 1차 의료기관을 확인하고 진료과목으로 필터링한다.</p></div></li>
+          <li><span class="journey-number">04</span><div><h5>미래 상황 점검</h5><p>연령 필터를 높여 보행속도에 따른 생활권 변화를 확인한다.</p></div></li>
+          <li><span class="journey-number">05</span><div><h5>후보 비교</h5><p>동일한 가격·조건의 주택을 선택해 비교한다.</p></div></li>
+        </ol>
+      </section>
+    </article>
+    <article class="persona-scenario" aria-labelledby="persona-b-title">
+      <div class="persona-profile">
+        <header class="persona-profile-head">
+          <img class="persona-portrait" src="./process/img/persona-b.png" width="1254" height="1254" alt="" loading="lazy">
+          <div><span class="persona-eyebrow">사용자 시나리오 B</span><h4 id="persona-b-title">유아 가구</h4></div>
+        </header>
+        <dl class="persona-facts">
+          <div><dt>연령</dt><dd>32세, 3세</dd></div>
+          <div><dt>가구</dt><dd>3인 가구</dd></div>
+          <div><dt>예산</dt><dd>8억 원 이하</dd></div>
+          <div><dt>이동</dt><dd>차량 + 도보</dd></div>
+          <div class="persona-needs"><dt>필요 과목</dt><dd>소아청소년과</dd></div>
+        </dl>
+        <div class="persona-profile-body">
+          <section class="persona-topic"><h5><span>01</span>상황</h5><ul>
+            <li>어린 자녀를 양육하는 부부로, 기존보다 넓은 주택으로 이사를 계획한다.</li>
+            <li>자녀가 감기나 발열로 병원을 자주 방문해 가까운 곳에서 소아 진료를 받을 수 있기를 원한다.</li>
+            <li>평소에는 자녀와 함께 걷거나 유모차로 의료시설을 이용한다.</li>
+          </ul></section>
+          <section class="persona-topic"><h5><span>02</span>기존 탐색에서의 어려움</h5><ul>
+            <li>기존 부동산 플랫폼에서는 특정 진료과목의 접근성을 주택별로 비교하기 어렵다.</li>
+            <li>자녀를 동반한 이동은 일반적인 성인 보행과 다르다.</li>
+          </ul></section>
+          <section class="persona-topic"><h5><span>03</span>찾고 싶은 집</h5><ul>
+            <li>주거 예산과 면적 조건을 충족하는 주거지</li>
+            <li>자녀에게 필요한 의료시설을 일상적으로 이용하기 편리한 주거지</li>
+          </ul></section>
+        </div>
+      </div>
+      <section class="persona-journey" aria-labelledby="journey-b-title">
+        <h4 id="journey-b-title">유저저니 <span>조건 설정부터 후보 비교까지</span></h4>
+        <ol>
+          <li><span class="journey-number">01</span><div><h5>조건 입력</h5><p>희망 지역, 면적, 예산 조건으로 검색한다.</p></div></li>
+          <li><span class="journey-number">02</span><div><h5>이동 능력 반영</h5><p>자녀 동반 보행속도를 기준으로 보행권을 계산한다.</p></div></li>
+          <li><span class="journey-number">03</span><div><h5>의료시설 확인</h5><p>15분 생활권 내 1차 의료기관을 확인하고 진료과목으로 필터링한다.</p></div></li>
+          <li><span class="journey-number">04</span><div><h5>최단 보행시간 확인</h5><p>원하는 의료시설의 위치와 최단 보행시간을 확인한다.</p></div></li>
+          <li><span class="journey-number">05</span><div><h5>후보 비교</h5><p>비슷한 조건의 주택들이 가진 의료 접근성을 비교한다.</p></div></li>
+        </ol>
+      </section>
+    </article>
+    <article class="persona-scenario" aria-labelledby="persona-c-title">
+      <div class="persona-profile">
+        <header class="persona-profile-head">
+          <img class="persona-portrait" src="./process/img/persona-c.png" width="1254" height="1254" alt="" loading="lazy">
+          <div><span class="persona-eyebrow">사용자 시나리오 C</span><h4 id="persona-c-title">50대 프리랜서</h4></div>
+        </header>
+        <dl class="persona-facts">
+          <div><dt>연령</dt><dd>56세</dd></div>
+          <div><dt>가구</dt><dd>1인 가구</dd></div>
+          <div><dt>예산</dt><dd>6억 원 이하</dd></div>
+          <div><dt>이동</dt><dd>대중교통 + 도보</dd></div>
+          <div class="persona-needs"><dt>필요 과목</dt><dd>의원 · 약국 · 종합병원</dd></div>
+        </dl>
+        <div class="persona-profile-body">
+          <section class="persona-topic"><h5><span>01</span>상황</h5><ul>
+            <li>만성질환으로 종합병원에서 정기 검사와 전문 진료를 받는다.</li>
+            <li>일상적인 건강관리와 처방을 위해 거주지 인근 의원과 약국도 이용한다.</li>
+            <li>기존 거주지에서는 종합병원 방문에 시간이 많이 걸려 의료기관 이용이 편리한 지역을 찾고 있다.</li>
+          </ul></section>
+          <section class="persona-topic"><h5><span>02</span>기존 탐색에서의 어려움</h5><ul>
+            <li>가까운 의원과 전문 진료를 위한 종합병원 접근성을 모두 갖춘 집을 찾기 어렵다.</li>
+            <li>의료시설의 전체 개수만으로 자신의 의료 수요에 맞는지 판단하기 어렵다.</li>
+            <li>종합병원 접근성과 주택가격을 함께 고려하기 어렵다.</li>
+          </ul></section>
+          <section class="persona-topic"><h5><span>03</span>찾고 싶은 집</h5><ul>
+            <li>특정 지역 선호 없이 예산과 면적 조건을 충족하는 주거지</li>
+            <li>일상적인 의료서비스와 정기적인 전문 진료를 모두 편리하게 이용할 수 있는 주거지</li>
+          </ul></section>
+        </div>
+      </div>
+      <section class="persona-journey" aria-labelledby="journey-c-title">
+        <h4 id="journey-c-title">유저저니 <span>조건 설정부터 후보 비교까지</span></h4>
+        <ol>
+          <li><span class="journey-number">01</span><div><h5>조건 입력</h5><p>지역을 지정하지 않고 희망 면적과 예산 조건으로 검색한다.</p></div></li>
+          <li><span class="journey-number">02</span><div><h5>필요 시설 설정</h5><p>1·2·3차 의료기관과 약국을 선택한다.</p></div></li>
+          <li><span class="journey-number">03</span><div><h5>접근성 기준 설정</h5><p>이동 시간, 보행속도, 의료기관 중요도를 설정한다.</p></div></li>
+          <li><span class="journey-number">04</span><div><h5>후보 지역 탐색</h5><p>조건에 맞는 지역을 확인한다.</p></div></li>
+          <li><span class="journey-number">05</span><div><h5>후보 주택 비교</h5><p>관심 주택을 선택해 비교한다.</p></div></li>
+        </ol>
+      </section>
+    </article>
   </div>
 </section>
 
