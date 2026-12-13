@@ -338,7 +338,7 @@ window.ProcessMaps = (() => {
       box.innerHTML = Object.entries(data.models).map(([k, m]) => `<div class="${k === current ? "on" : ""}" style="--c:${MODEL_COLOR[k]}">` +
         `<span class="name"><i></i>${m.label_ko}</span><span class="est">${fmt(m.estimate_percent)}</span>` +
         `<span class="sub">95% 신뢰구간 ${fmt(m.ci95_percent[0])} ~ ${fmt(m.ci95_percent[1])}</span>` +
-        `<span class="sub">관측 ${m.n_observations.toLocaleString()}개 · 단지 ${m.n_complexes.toLocaleString()}곳 · 거래 ${m.n_transactions.toLocaleString()}건</span></div>`).join("") +
+        `<span class="sub">관측 ${m.n_observations.toLocaleString()}개 / 단지 ${m.n_complexes.toLocaleString()}곳 / 거래 ${m.n_transactions.toLocaleString()}건</span></div>`).join("") +
         `<span class="cap">의료기관까지 도보 ${data.comparison_minutes}분 차이에 따른 가격 차이 (전국 추정치). 지도에는 ${data.models[current].label_ko} 표본 단지 ${data.models[current].n_complexes.toLocaleString()}곳이 표시됩니다.</span>`;
       fig.querySelectorAll("[data-model]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.model === current));
     }
