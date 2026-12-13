@@ -7,10 +7,10 @@
   let loaded = null;
 
   function load() {
-    loaded ??= fetch("./process/article.html?v=process-merged-20261213")
+    loaded ??= fetch("./process/article.html?v=article-tone-20261213")
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then((html) => { view.innerHTML = html; wire(); })
-      .catch(() => { loaded = null; view.innerHTML = '<p style="padding:3rem 1.25rem">글을 불러오지 못했습니다. 다시 눌러 주세요.</p>'; });
+      .catch(() => { loaded = null; view.innerHTML = '<p style="padding:3rem 1.25rem">글을 불러오지 못했다. 다시 시도할 수 있다.</p>'; });
     return loaded;
   }
 

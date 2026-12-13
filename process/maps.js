@@ -9,7 +9,7 @@ window.ProcessMaps = (() => {
   const LOCALE = {
     "CooperativeGesturesHandler.WindowsHelpText": "Ctrl + 스크롤로 지도를 확대·축소합니다",
     "CooperativeGesturesHandler.MacHelpText": "⌘ + 스크롤로 지도를 확대·축소합니다",
-    "CooperativeGesturesHandler.MobileHelpText": "두 손가락으로 지도를 움직입니다",
+    "CooperativeGesturesHandler.MobileHelpText": "두 손가락으로 지도를 움직인다",
   };
   const ATTR = "의료기관 건강보험심사평가원 · 격자 인구 국토정보플랫폼 국토통계 · 행정동 경계 통계청 SGIS, vuski/admdongkor";
   const getJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
@@ -278,7 +278,7 @@ window.ProcessMaps = (() => {
         `<span>${lg.dongs[c].toLocaleString()}곳</span><span>${pct(lg.pop[c])}</span></li>`;
       legend.innerHTML = `<strong>${KIND[state.kind].title(state.tier)}</strong><ul>${rows}</ul>` +
         `<small>구간 · 행정동 수 · 인구 비율. ` +
-        (state.kind === "d" ? `값이 있는 행정동을 5분위로 나눈 구간이라 차수마다 경계가 다릅니다.</small>` : `세 차수의 색 구간이 같습니다.</small>`);
+        (state.kind === "d" ? `값이 있는 행정동을 5분위로 나눈 구간이라 차수마다 경계가 다르다.</small>` : `세 차수의 색 구간이 같다.</small>`);
       fig.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === state.kind));
       fig.querySelectorAll("[data-tier]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.tier === state.tier));
     }
@@ -340,7 +340,7 @@ window.ProcessMaps = (() => {
         `<span class="name"><i></i>${m.label_ko}</span><span class="est">${fmt(m.estimate_percent)}</span>` +
         `<span class="sub">95% 신뢰구간 ${fmt(m.ci95_percent[0])} ~ ${fmt(m.ci95_percent[1])}</span>` +
         `<span class="sub">관측 ${m.n_observations.toLocaleString()}개 / 단지 ${m.n_complexes.toLocaleString()}곳 / 거래 ${m.n_transactions.toLocaleString()}건</span></div>`).join("") +
-        `<span class="cap">모형 ${spec} / 의료기관까지 도보 ${data.comparison_minutes}분 차이에 따른 가격 차이 (전국 추정치). 지도에는 ${data.specs[spec][current].label_ko} 표본 단지 ${data.specs[spec][current].n_complexes.toLocaleString()}곳이 표시됩니다.</span>`;
+        `<span class="cap">모형 ${spec} / 의료기관까지 도보 ${data.comparison_minutes}분 차이에 따른 가격 차이 (전국 추정치). 지도에는 ${data.specs[spec][current].label_ko} 표본 단지 ${data.specs[spec][current].n_complexes.toLocaleString()}곳이 표시된다.</span>`;
       fig.querySelectorAll("[data-spec]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.spec === spec));
       fig.querySelectorAll("[data-model]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.model === current));
     }
@@ -364,7 +364,7 @@ window.ProcessMaps = (() => {
     const score = view.querySelector("#pmScore");
     if (score) scoreCalc(score);
     if (typeof maplibregl === "undefined") {
-      view.querySelectorAll(".pm-map").forEach((el) => { el.textContent = "지도 라이브러리를 불러오지 못했습니다."; });
+      view.querySelectorAll(".pm-map").forEach((el) => { el.textContent = "지도 라이브러리를 불러오지 못했다."; });
       return;
     }
     const jobs = [[view.querySelector("#pmWalk"), (el) => walkMap(el.querySelector(".pm-map"))],
@@ -373,7 +373,7 @@ window.ProcessMaps = (() => {
       for (const e of es) if (e.isIntersecting) {
         io.unobserve(e.target);
         const job = jobs.find((j) => j[0] === e.target);
-        job[1](e.target).then((m) => { maps[e.target.id] = m; }).catch(() => { e.target.querySelector(".pm-map").textContent = "지도를 불러오지 못했습니다."; });
+        job[1](e.target).then((m) => { maps[e.target.id] = m; }).catch(() => { e.target.querySelector(".pm-map").textContent = "지도를 불러오지 못했다."; });
       }
     }, { root: view, rootMargin: "600px 0px" });
     for (const [el] of jobs) if (el) io.observe(el);

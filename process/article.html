@@ -95,6 +95,7 @@
 .process-view #s2 mark.hedonic-highlight-yellow {background:linear-gradient(transparent 28%,#fff1ad 28%,#fff1ad 89%,transparent 89%);}
 
 .process-view #s2 .hedonic-graph-title {font-size:.82rem;line-height:1.6;color:var(--muted);margin:1.3rem 0 .4rem;}
+.process-view #s2 #hedonic-origin > h3, .process-view #s2 #hedonic-data > h3 {font-weight:700;}
 </style>
 <span class="num">2</span>
 <h2>의세권은 실제로 있는가</h2>
@@ -117,8 +118,8 @@
 </div>
 <div aria-label="헤도닉 분석 표본 단지 지도" class="pm-map" role="application"></div>
 <div class="pm-models pm-under"></div>
-<figcaption>모형과 분석 단위를 선택하면 해당 회귀에 포함된 단지가 표시됩니다. 점은 분석 표본 단지의 위치이고, 점 색상은 개별 단지의 가격 효과를 나타내지 않습니다. 지도는 끌어서 옮기고, Ctrl(맥은 ⌘)+스크롤이나 오른쪽 위 단추로 확대합니다.</figcaption>
-</figure><div class="hedonic-note"><p><mark>건물 동별 분석에서는 의료 도보시간과 가격 사이에 일관된 음의 관계가 관측되었다. 그러나 단지별 분석에서는 표본과 통제변수의 함수 형태에 따라 결과가 달라져, 보편적인 의료 접근성 프리미엄을 주장하기에는 추가 검증이 필요하다.</mark></p><p>실제 도보시간을 사용한 모형 (1)에서 의료 도보시간 10분 차이에 따른 추정 가격 차이는 건물 동별 −4.85%, 단지별 +0.13%였다. 단지별 추정치의 95% 신뢰구간은 0을 포함하였다. 모든 교육 및 교통 접근성에 15분 선형 감쇠를 적용한 모형 (3)에서는 두 분석 단위 모두 음의 관계가 관측되었다.</p></div><div class="hedonic-part" id="hedonic-origin"><h3><mark>단지 대표점과 보행시간</mark></h3><p>단지 대표점은 주소를 대조해 확보한 공개 아파트 자료 26,624개와 OSM 객체 1,580개의 좌표로 정의했으며, 최종 회귀 표본의 단지 수는 결과표에 제시하였다.<br/>도보시간은 단지 대표점을 보행망에 연결한 뒤 대상 시설까지의 최단 경로로 산정하였다.</p></div><div class="hedonic-part" id="hedonic-data"><h3><mark>분석 자료와 범위</mark></h3><p>아파트 매매자료의 계약연도를 2025년으로 설정하고, 다른 자료의 기준 시점도 가능한 범위에서 이에 맞추었다. 자료별 기준일이 완전히 일치하지 않으므로 각 출처와 시점을 함께 제시한다.</p>
+<figcaption>모형과 분석 단위를 선택하면 해당 회귀에 포함된 단지가 표시된다. 점은 분석 표본 단지의 위치이고, 점 색상은 개별 단지의 가격 효과를 나타내지 않는다. 지도는 끌어서 옮기고, Ctrl(맥은 ⌘)+스크롤이나 오른쪽 위 단추로 확대한다.</figcaption>
+</figure><div class="hedonic-note"><p><mark>건물 동별 분석에서는 의료 도보시간과 가격 사이에 일관된 음의 관계가 관측되었다. 그러나 단지별 분석에서는 표본과 통제변수의 함수 형태에 따라 결과가 달라져, 보편적인 의료 접근성 프리미엄을 주장하기에는 추가 검증이 필요하다.</mark></p><p>실제 도보시간을 사용한 모형 (1)에서 의료 도보시간 10분 차이에 따른 추정 가격 차이는 건물 동별 −4.85%, 단지별 +0.13%였다. 단지별 추정치의 95% 신뢰구간은 0을 포함하였다. 모든 교육 및 교통 접근성에 15분 선형 감쇠를 적용한 모형 (3)에서는 두 분석 단위 모두 음의 관계가 관측되었다.</p></div><div class="hedonic-part" id="hedonic-origin"><h3>단지 대표점과 보행시간</h3><p>단지 대표점은 주소를 대조해 확보한 공개 아파트 자료 26,624개와 OSM 객체 1,580개의 좌표로 정의했으며, 최종 회귀 표본의 단지 수는 결과표에 제시하였다.<br/>도보시간은 단지 대표점을 보행망에 연결한 뒤 대상 시설까지의 최단 경로로 산정하였다.</p></div><div class="hedonic-part" id="hedonic-data"><h3>분석 자료와 범위</h3><p>아파트 매매자료의 계약연도를 2025년으로 설정하고, 다른 자료의 기준 시점도 가능한 범위에서 이에 맞추었다. 자료별 기준일이 완전히 일치하지 않으므로 각 출처와 시점을 함께 제시한다.</p>
 <details class="more"><summary>01 / 아파트 매매자료</summary><div class="content"><p>국토교통부 「실거래가 공개시스템」의 2025년 전국 아파트 매매 실거래자료를 사용하였다. 계약일 기준 2025년 1월부터 12월까지의 월별 CSV 12개를 결합하였다. 원본 542,559건에서 계약 해제 건을 제외한 거래는 506,090건이다.</p><p>거래자료를 분석 단위별로 집계하고 필요한 접근성 변수가 결합된 표본을 사용하였다. 전체 거래 수는 최종 회귀 관측값 수와 다르며, 분석 단위와 모형에 따른 최종 표본 수는 결과표에 제시하였다.</p><p>비아파트의 경우 연립 및 다세대는 주소로 구분한 56,357개 원점 중 5,287개만 좌표를 확인할 수 있었다. 단독 및 다가구는 비공개 지번으로 인해 개별 주택 위치를 식별하기 어려웠다. 이에 본 분석의 범위를 아파트로 한정하였다.</p><p class="source"><a href="https://rt.molit.go.kr/pt/xls/xls.do?mobileAt=" rel="noopener" target="_blank">국토교통부 실거래가 공개시스템 ↗</a></p></div></details>
 <details class="more"><summary>02 / 버스정류장</summary><div class="content"><p>KTDB의 2025년 3월 GTFS 자료를 사용하였다. 시내버스, 마을버스, 농어촌버스, 광역버스 중 하나 이상을 이용할 수 있는 정류장을 포함하고, 시외버스, 고속버스, 공항버스, DRT만 정차하는 정류장은 제외하였다.</p><p>각 단지 대표점에서 대상 정류장까지의 OSM 보행망 최단시간을 산정하였다.</p></div></details>
 <details class="more"><summary>03 / 지하철역</summary><div class="content"><p>myyrakle의 「한국 지하철 데이터셋(2026-04-29)」을 사용하였다. 분석 목록에서 2025년 이후 개통한 북삼역을 제외한 935개 역 좌표를 대상으로 하였다.</p><p>단지 대표점과 역 좌표를 각각 150m 이내의 가까운 보행망 노드에 연결하고, 수록된 역 중 보행망을 따라 가장 빨리 도달할 수 있는 역까지의 시간을 계산하였다.</p><p class="source"><a href="https://github.com/myyrakle/datasets/tree/408d700646b16ef9acfcb7e92bf6d4d8032a07e9/stations-kr/20260429" rel="noopener" target="_blank">한국 지하철 데이터셋 / 지정 커밋 ↗</a></p></div></details>
@@ -130,7 +131,7 @@
 <!-- ───────────── 3 ───────────── -->
 <section id="s3">
   <span class="num">3</span>
-  <h2>병의원 접근성은 고르지 않다</h2>
+  <h2>지역에 따라 달라지는 의료 접근성</h2>
 
   <p>접근성이 집의 가치에 영향을 준다면, 다음 질문은 그 접근성이 어디에 얼마나 있는가이다. 이 장에서는 접근성을 수치로 만드는 방법 두 가지와, 그 결과로 드러난 지역 간 차이를 다룬다.</p>
 
@@ -286,17 +287,11 @@
 
   <p>지도의 지표를 '의사 수'로 바꾸면 인구 1,000명당 의사 수가 나온다. 1차에서도 556곳이 0이다. 대부분 면 지역이고, 기관은 있으나 신고된 의사가 없는 보건진료소 등이 있는 곳이다. 정리하면 진료 단계가 높을수록, 그리고 동에서 읍, 면으로 갈수록 차이가 커진다.</p>
 
-  <p><a class="btn" href="https://medaccess-walk15.chiho-kang.workers.dev/" target="_blank" rel="noopener">100m 격자 지도에서 직접 보기</a></p>
+  <p><a class="btn" href="https://medaccess-walk15.chiho-kang.workers.dev/" target="_blank" rel="noopener">100m 격자 지도에서 직접 보기 <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
 
   <!-- 3 마무리 -->
-  <h3 id="s3-3">그래서, 우리 동네의 접근성을 알고 있는가</h3>
-  <div class="todo">
-    <ul>
-      <li>문제 제기: 지금 사는 곳, 이사하려는 곳의 병의원 접근성을 알고 고르는 사람은 드물다 (근거가 있으면 함께)</li>
-      <li>이를 돕는 서비스로 연결하는 문장</li>
-      <li>현재 범위: 2025년 실거래 자료 기준. 확장 가능성 한 줄</li>
-    </ul>
-  </div>
+  <h3 id="s3-3">그렇다면, 우리 집의 의료 접근성은 어떨까?</h3>
+  <p>지도는 지역마다 의료 접근성이 다르다는 사실을 보여준다. 하지만 내가 살 집을 고르려면 질문이 더 구체적이어야 한다. 내 예산으로 갈 수 있는 곳 중, 나의 걸음으로 필요한 의료시설에 접근하기 좋은 집은 어디일까? 이 질문에 답하기 위해 지역 단위의 분석을 개인의 주거 선택에 활용할 수 있는 서비스로 연결했다.</p>
 </section>
 
 <!-- ───────────── 4 ───────────── -->
@@ -312,7 +307,7 @@
     <div><h4>적합도 제공</h4><p>과목별 최근접 접근성 70%와 추가 선택지 30%로 점수를 계산하고, 내 우선순위 가중치를 반영해 맞춤 적합도를 보여준다. 공통 의료점수와 행정동 내 상위 비율도 확인하고, 최대 5개 단지를 비교할 수 있다.</p></div>
   </div>
 
-  <div class="service-try"><button type="button" class="service-try-button" id="tryExplore">직접 해보기 <span aria-hidden="true">↗</span></button></div>
+  <div class="service-try"><button type="button" class="service-try-button" id="tryExplore">직접 해보기 <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 
   <h3>페르소나별 시나리오 탐색</h3>
   <div class="persona-gallery">
@@ -446,37 +441,42 @@
   <h2>의의와 한계</h2>
 
   <h3 style="border-top:0;padding-top:0;margin-top:1rem">의의</h3>
-  <div class="todo">
-    <ul>
-      <li>의세권을 수치로 확인했다는 점 (2장)</li>
-      <li>직선거리가 아닌 실제 보행 거리, 전국 단위 계산 (3장)</li>
-      <li>개인의 주거 선택에 쓸 수 있는 형태로 만들었다는 점 (4장)</li>
-    </ul>
+  <div class="contributions">
+    <article class="contribution"><span class="contribution-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15v-4M12 15V5M17 15V8"/></svg></span><div><h4>의료 접근성의 차이를 수치로 확인</h4><p>병의원이 가깝다는 막연한 인상을 넘어, 의료기관까지의 보행시간과 지역별 접근성 차이를 비교할 수 있는 정보로 제시했다.</p></div></article>
+    <article class="contribution"><span class="contribution-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v10a3 3 0 0 0 3 3h6M8 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM19 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM12 6h6v6"/></svg></span><div><h4>전국의 접근성을 실제 보행로로 분석</h4><p>직선거리 대신 보행 도로망을 따라 이동거리를 계산했다. 전국 단위의 자료를 활용해 지역별 차이와 단지별 접근성을 함께 살펴볼 수 있도록 했다.</p></div></article>
+    <article class="contribution"><span class="contribution-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 10v10h12V10M10 20v-6h4v6"/></svg></span><div><h4>분석을 개인의 주거 선택으로 연결</h4><p>예산과 면적, 필요한 진료과목과 보행 조건을 반영해 주거 후보를 탐색하도록 했다. 분석 결과를 단지별 점수와 비교 기능으로 제공해 실제 선택에 활용할 수 있도록 했다.</p></div></article>
   </div>
 
   <h3>한계</h3>
-  <p>접근성 산출(3장 ②)에는 다음 전제가 있다.</p>
-  <ul>
-    <li><strong>이동 수단.</strong> 도보만 반영했고 버스와 자동차는 넣지 않았다. 도보 접근이 불가능하다는 것이 이용할 수 없다는 뜻은 아니다.</li>
-    <li><strong>보행 조건.</strong> 보행 속도를 일괄 시속 4.8km로 두었고, 횡단보도 대기와 경사는 반영하지 않았다.</li>
-    <li><strong>공급의 정의.</strong> 신고된 의사 수만 썼다. 진료 시간과 진료 과목은 반영하지 않았다.</li>
-    <li><strong>평균의 한계.</strong> 일부 주민만 기관에 가까워도 행정동 평균이 커질 수 있다. 그래서 두 지표를 함께 읽어야 한다.</li>
-    <li><strong>기준 시점.</strong> 의료기관은 2026년 9월, 인구는 2026년 4월 자료이다. 서비스의 실거래 자료(2025년)와 시점이 다르다.</li>
-  </ul>
-  <p>점수 산출(3장 ①)에는 다음 전제가 있다.</p>
-  <ul>
-    <li><strong>산식의 값.</strong> 가까운 정도 70점과 선택지 30점의 비중, 15분마다 절반이 되는 감소, 우선순위 비율 0.8은 설계로 정한 값이며 이용 행태 자료로 검증한 값이 아니다.</li>
-    <li><strong>대상 단지.</strong> 2025년에 실거래가 있었던 단지만 다룬다. 현재 매물이나 현재 시세가 아니다.</li>
-    <li><strong>기관의 상태.</strong> 의료기관 자료는 2026년 9월 기준이고, 진료 시간이나 실제 접수 가능 여부는 반영하지 않았다.</li>
-    <li><strong>보행 조건.</strong> 나이별 보행 속도는 선행 연구의 값을 그대로 썼다. 출입구 위치, 경사, 신호 대기는 반영하지 않았다.</li>
-    <li><strong>자동차 접근.</strong> 3차 병원과 응급실까지의 시간은 도로별로 가정한 속도로 추정한 값이다. 교통 상황과 신호는 반영하지 않았다.</li>
-  </ul>
-  <div class="todo">
-    <ul>
-      <li>서비스(4장)의 한계</li>
-      <li>앞으로의 확장: 실거래 자료 연도 확대 등</li>
-    </ul>
+  <div class="limitations-list">
+    <details class="limitation-panel" aria-labelledby="limitation-01">
+      <summary class="limitation-heading"><span class="limitation-number">01</span><div><h4 id="limitation-01">지역 접근성 분석</h4><p>행정동 단위의 접근성 지표</p></div></summary>
+      <dl class="limitation-rows">
+        <div><dt>이동 수단</dt><dd>도보만 반영했고 버스와 자동차는 넣지 않았다. 도보 접근이 불가능하다는 것이 이용할 수 없다는 뜻은 아니다.</dd></div>
+        <div><dt>보행 조건</dt><dd>보행 속도를 일괄 시속 4.8km로 두었고, 횡단보도 대기와 경사는 반영하지 않았다.</dd></div>
+        <div><dt>공급의 정의</dt><dd>신고된 의사 수만 썼다. 진료 시간과 진료 과목은 반영하지 않았다.</dd></div>
+        <div><dt>평균의 한계</dt><dd>일부 주민만 기관에 가까워도 행정동 평균이 커질 수 있다. 그래서 두 지표를 함께 읽어야 한다.</dd></div>
+        <div><dt>기준 시점</dt><dd>의료기관은 2026년 9월, 인구는 2026년 4월 자료이다. 서비스의 실거래 자료(2025년)와 시점이 다르다.</dd></div>
+      </dl>
+    </details>
+    <details class="limitation-panel" aria-labelledby="limitation-02">
+      <summary class="limitation-heading"><span class="limitation-number">02</span><div><h4 id="limitation-02">단지별 의료점수</h4><p>공통 의료점수와 맞춤 적합도</p></div></summary>
+      <dl class="limitation-rows">
+        <div><dt>산식의 값</dt><dd>가까운 정도 70점과 추가 선택지 30점의 비중은 설계로 정한 값이다. 가장 가까운 기관까지의 도보시간이 15분 늘어날 때 거리 점수를 절반으로 줄이는 기준과, 우선순위가 한 단계 내려갈 때 가중치를 0.8배로 줄이는 기준도 이용 행태 자료로 검증한 값은 아니다.</dd></div>
+        <div><dt>대상 단지</dt><dd>2025년에 실거래가 있었던 단지만 다룬다. 현재 매물이나 현재 시세가 아니다.</dd></div>
+        <div><dt>기관의 상태</dt><dd>의료기관 자료는 2026년 9월 기준이고, 진료 시간이나 실제 접수 가능 여부는 반영하지 않았다.</dd></div>
+        <div><dt>보행 조건</dt><dd>나이별 보행 속도는 선행 연구의 값을 그대로 썼다. 출입구 위치, 경사, 신호 대기는 반영하지 않았다.</dd></div>
+        <div><dt>자동차 접근</dt><dd>3차 병원과 응급실까지의 시간은 도로 유형별로 가정한 속도로 추정한 값이다. 교통 상황과 신호는 반영하지 않았다.</dd></div>
+      </dl>
+    </details>
   </div>
+  <details class="future-directions" aria-labelledby="future-title">
+    <summary class="future-heading"><span aria-hidden="true">↗</span><h4 id="future-title">앞으로의 확장 가능성</h4></summary>
+    <ul>
+      <li><strong>자료 범위 확대</strong><p>여러 연도의 실거래 자료와 최신 의료기관 정보를 연계하면 분석 대상과 주거 선택의 폭을 넓히고, 자료 간 기준 시점 차이를 줄일 수 있다.</p></li>
+      <li><strong>이동 여건 반영</strong><p>대중교통 경로와 교통상황, 실제 출입구 위치·경사·신호 대기 등을 추가로 반영해 일상적인 이동 환경에 더 가까운 접근성을 제공할 수 있다.</p></li>
+    </ul>
+  </details>
 </section>
 
 </div>
@@ -492,6 +492,7 @@
 <li>지하철역: <a href="https://github.com/myyrakle/datasets/tree/408d700646b16ef9acfcb7e92bf6d4d8032a07e9/stations-kr/20260429" target="_blank" rel="noopener">myyrakle, 「한국 지하철 데이터셋」</a> (2026년 4월 29일)</li>
 <li>의료기관(2장 분석): <a href="https://opendata.hira.or.kr/op/opc/selectOpenData.do?sno=11925" target="_blank" rel="noopener">건강보험심사평가원, 「전국 병의원 및 약국 현황」</a> (2025년 12월)</li>
 <li>학교: <a href="https://www.data.go.kr/data/15099519/fileData.do" target="_blank" rel="noopener">(재)한국지방교육행정연구재단, 「초중등학교위치」</a> (2025년 9월 22일)</li>
-<li>(작성 필요) 기사, 실거래 자료 등 나머지 장의 출처</li>
+<li>기사: 매일경제, <a href="https://www.mk.co.kr/news/realestate/12193441" rel="noopener noreferrer" target="_blank">「“학군·역세권 다 필요 없다?”…초고령사회에 집값 판도 바꾼 ‘이것’」</a></li>
+<li>기사: 핀포인트뉴스, <a href="https://www.pinpointnews.co.kr/news/articleView.html?idxno=230648" rel="noopener noreferrer" target="_blank">「‘병원 옆 의세권(醫勢圈) 아파트’를 잡아라」</a></li>
   </ul>
 </div>
