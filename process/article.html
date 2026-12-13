@@ -1,0 +1,250 @@
+<!-- '분석 과정' 탭 본문. index.html 이 탭을 처음 열 때 불러와 #processView 안에 넣는다.
+     '작성 필요' 칸(class="todo")을 채워 나가면 된다. 그림은 process/img/ 에 둔다. -->
+<div class="p-top">
+  <div class="kicker">걸어서 15분 의료 접근성</div>
+  <h1>의세권은 실재하는가 <small style="font-size:1rem;color:var(--muted);font-weight:500">(가제)</small></h1>
+  <p class="lede">병의원이 가까운 집이 따로 있다는 말은 사실인가. 전국 100m 격자와 보행 도로망으로 계산한 접근성을 행정동 단위로 비교하고, 그 차이를 이사할 곳을 고르는 데 쓸 수 있게 만든 서비스를 소개한다.</p>
+  <div class="meta">팀명 · 작성자 · 날짜 <span class="owner">작성 필요</span></div>
+</div>
+<nav class="toc" aria-label="차례">
+  <ol>
+    <li><a href="#s1" data-go="s1">1. 배경</a></li>
+    <li><a href="#s2" data-go="s2">2. 의세권은 있는가</a></li>
+    <li><a href="#s3" data-go="s3">3. 접근성의 불균형</a></li>
+    <li><a href="#s4" data-go="s4">4. 서비스</a></li>
+    <li><a href="#s5" data-go="s5">5. 의의와 한계</a></li>
+  </ol>
+</nav>
+<div class="p-body">
+
+<!-- ───────────── 1 ───────────── -->
+<section id="s1">
+  <span class="num">1</span>
+  <h2>'의세권'이라는 말이 나온 이유</h2>
+
+  <blockquote>
+    (기사 인용문 자리)
+    <cite>매체명, 기사 제목, 날짜, 링크</cite>
+  </blockquote>
+
+  <div class="todo">
+    <ul>
+      <li>'의세권' 기사 1~2건: 인용문, 출처, 날짜</li>
+      <li>배경: 이 말이 왜 쓰이기 시작했는지 (고령화, 지역 의료 공백 등, 근거 자료와 함께)</li>
+      <li>필요성: 집을 고를 때 의료 접근성을 확인할 수단이 없다는 점</li>
+      <li>이 글의 질문 한 문장으로 마무리 → 2장으로 연결</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────────── 2 ───────────── -->
+<section id="s2">
+  <span class="num">2</span>
+  <h2>의세권은 실제로 있는가</h2>
+
+  <div class="todo">
+    <ul>
+      <li>무엇을 근거로 "있다"고 판단했는지: 사용한 자료, 비교 방법</li>
+      <li>결과 수치 1~3개 (아래 숫자 칸에 넣기)</li>
+      <li>결론 한 문장: 의세권은 있다</li>
+    </ul>
+  </div>
+
+  <div class="todo fig">근거 그림 또는 표 자리</div>
+
+  <p><strong>결론.</strong> (작성 필요) 의세권은 있다. 그렇다면 그 접근성은 지역마다 얼마나 다른가.</p>
+</section>
+
+<!-- ───────────── 3 ───────────── -->
+<section id="s3">
+  <span class="num">3</span>
+  <h2>병의원 접근성은 고르지 않다</h2>
+
+  <p>접근성이 집의 가치에 영향을 준다면, 다음 질문은 그 접근성이 어디에 얼마나 있는가이다. 이 장에서는 접근성을 수치로 만드는 방법 두 가지와, 그 결과로 드러난 지역 간 차이를 다룬다.</p>
+
+  <!-- 3-① -->
+  <h3 id="s3-1">① 접근성·의료 점수 산출 <span class="owner">담당: 작성 필요</span></h3>
+  <div class="todo">
+    <ul>
+      <li>점수의 정의: 무엇을 입력으로 받아 어떤 값을 내는지</li>
+      <li>계산식과 가중치, 그렇게 정한 근거</li>
+      <li>②의 접근성 지수가 점수에 들어가는 방식 (연결 문장)</li>
+      <li>결과 예시 그림 또는 표</li>
+    </ul>
+  </div>
+
+  <!-- 3-② -->
+  <h3 id="s3-2">② 네트워크 기반 거리 접근성과 행정동별 비교</h3>
+
+  <p>지도 위 직선거리가 가까워도 하천이나 철길, 넓은 도로가 사이에 있으면 실제로 걷는 거리는 훨씬 길다. 그래서 거리는 보행 도로망을 따라 잰 값을 썼고, 그 거리로 접근성 지수를 계산한 뒤 행정동 단위로 묶어 비교했다.</p>
+
+  <h4>자료</h4>
+  <table>
+    <thead><tr><th>구분</th><th style="text-align:left">자료</th><th>규모</th></tr></thead>
+    <tbody>
+      <tr><td>공급</td><td style="text-align:left">건강보험심사평가원 요양기관 (2026년 9월). 의과 기관을 1차(의원·보건기관), 2차(병원급), 3차(상급종합병원)로 구분</td><td>41,327 / 3,308 / 47곳</td></tr>
+      <tr><td>수요</td><td style="text-align:left">국토통계 100m 격자 인구 (2026년 4월)</td><td>1,139,634칸<br>51,444,742명</td></tr>
+      <tr><td>연결</td><td style="text-align:left">OpenStreetMap 도로 중 보행 가능한 길</td><td>노드 약 1,695만<br>간선 약 1,787만</td></tr>
+    </tbody>
+  </table>
+
+  <h4>도보 거리</h4>
+  <p>기관과 격자 중심점을 각각 가장 가까운 도로망 지점에 연결하고, 기관에서 출발해 도로망을 따라 최단 경로를 찾는다. 누적 거리가 기준을 넘으면 탐색을 멈춘다. 기준은 시속 4.8km로 15분 동안 걷는 거리인 1,200m이다.</p>
+  <div class="eq"><i>d</i><sub>0</sub> = 4.8 km/h × 15분 = 1,200 m</div>
+  <p>이렇게 구한 격자–기관 쌍 가운데 도보 거리가 1,200m 이하인 것은 약 873만 개이다.</p>
+
+  <figure class="small">
+    <img src="./process/img/walk.png" alt="서울대학교병원에서 보행로를 따라 5분, 10분, 15분 안에 접근 가능한 범위와 직선거리 1,200m 원을 겹친 지도" loading="lazy" width="1272" height="1272">
+    <figcaption>그림 1. 도보 15분 범위 예시 (서울대학교병원). 파란 면과 점선이 보행로를 따라 접근 가능한 범위(걸어간 길을 약 110m 폭으로 넓혀 다듬은 추정 범위)이고, 회색 점선 원은 직선거리 1,200m이다.</figcaption>
+  </figure>
+
+  <h4>접근성 지수 (G2SFCA)</h4>
+  <p>15분 안에 기관이 있는지만 따지면 두 가지를 놓친다. 기관 바로 옆에 사는 사람과 15분 경계에 사는 사람을 똑같이 취급하고, 그 기관을 얼마나 많은 사람이 함께 쓰는지도 반영하지 못한다. 가우시안 2단계 유동 집수구역법(G2SFCA)은 이 두 가지를 함께 다룬다.</p>
+
+  <p>먼저 거리에 따라 줄어드는 가중치를 둔다. 거리 0에서 1이고 1,200m에서 0이 된다. 300m는 약 0.92, 600m는 약 0.70, 1,000m는 약 0.25이다.</p>
+  <div class="eq"><i>G</i>(<i>d</i>) = <span class="frac"><span>exp(−½·(<i>d</i>/<i>d</i><sub>0</sub>)²) − exp(−½)</span><span>1 − exp(−½)</span></span> <small><i>d</i> &gt; <i>d</i><sub>0</sub>이면 0</small></div>
+
+  <figure class="small">
+    <img src="./process/img/weight.png" alt="거리 0에서 1, 1,200m에서 0으로 줄어드는 가우시안 거리 가중치 곡선" loading="lazy" width="1384" height="783">
+    <figcaption>그림 2. 거리 가중치 <i>G</i>(<i>d</i>).</figcaption>
+  </figure>
+
+  <p>1단계에서는 기관마다 의사 수를 주변 인구로 나눈다. 인구는 거리 가중치를 곱해 더한다. 기관 <i>j</i>가 주변 주민 한 명에게 제공할 수 있는 의사 수라는 뜻이다.</p>
+  <div class="eq"><i>R<sub>j</sub></i> = <span class="frac"><span><i>S<sub>j</sub></i></span><span>Σ<sub><i>i</i></sub> <i>P<sub>i</sub></i> · <i>G</i>(<i>d<sub>ij</sub></i>)</span></span> <small><i>S<sub>j</sub></i> 기관의 의사 수, <i>P<sub>i</sub></i> 격자 인구</small></div>
+
+  <p>2단계에서는 격자마다 15분 안에 접근 가능한 기관의 <i>R<sub>j</sub></i>를 거리 가중치를 곱해 더한다. 여기에 1,000을 곱한 값이 인구 1,000명당 의사 수이다. 접근 가능한 기관이 없으면 0이다.</p>
+  <div class="eq"><i>A<sub>i</sub></i> = Σ<sub><i>j</i></sub> <i>R<sub>j</sub></i> · <i>G</i>(<i>d<sub>ij</sub></i>)</div>
+
+  <p>1차·2차·3차는 각각 따로 계산했다. 계산이 맞는지는 공급 보존 성질로 확인했다. 격자 인구에 접근성을 곱해 모두 더하면 전체 의사 수와 같아야 한다.</p>
+  <div class="eq">Σ<sub><i>i</i></sub> <i>P<sub>i</sub></i> · <i>A<sub>i</sub></i> = Σ<sub><i>j</i></sub> <i>S<sub>j</sub></i></div>
+
+  <h4>행정동 단위 집계</h4>
+  <p>100m 격자는 지역끼리 비교하기에는 너무 잘다. 행정동은 주민이 생활권으로 받아들이고 이사할 때 견주는 단위이므로, 전국 행정동 3,558곳으로 묶었다. 격자는 중심점이 들어 있는 행정동에 배정했고, 어느 경계에도 들지 않는 1,158칸(약 1만 9천 명)은 가장 가까운 행정동에 넣었다.</p>
+  <p>행정동마다 지표 두 가지를 냈다. 하나는 도보 15분 안에 기관 접근이 가능한 주민의 비율이고, 다른 하나는 인구로 가중 평균한 인구 1,000명당 의사 수이다. 앞의 것은 접근이 가능한지를, 뒤의 것은 공급이 충분한지를 나타낸다.</p>
+  <div class="eq">주민 비율<sub><i>k</i></sub> = <span class="frac"><span>Σ<sub><i>i</i>∈<i>k</i>, 15분 안에 기관 있음</sub> <i>P<sub>i</sub></i></span><span>Σ<sub><i>i</i>∈<i>k</i></sub> <i>P<sub>i</sub></i></span></span>
+    &emsp;&emsp; <i>A<sub>k</sub></i> = <span class="frac"><span>Σ<sub><i>i</i>∈<i>k</i></sub> <i>P<sub>i</sub></i> · <i>A<sub>i</sub></i></span><span>Σ<sub><i>i</i>∈<i>k</i></sub> <i>P<sub>i</sub></i></span></span></div>
+
+  <h4>비교 결과</h4>
+  <div class="stats">
+    <div class="stat"><b>88.7%</b><span>1차(의원·보건기관)에 도보 15분 안에 접근 가능한 주민</span></div>
+    <div class="stat"><b>58.1%</b><span>2차(병원급)</span></div>
+    <div class="stat"><b>2.2%</b><span>3차(상급종합병원)</span></div>
+  </div>
+
+  <p>1차 기관은 전국 주민의 88.7%가 걸어서 15분 안에 접근 가능하다. 그러나 면 지역만 보면 40.8%이다. 2차 기관은 차이가 더 크다. 접근 가능한 주민이 한 명도 없는 행정동이 1,113곳이고, 시도별로는 부산 82.7%에서 세종 26.2%까지 벌어진다. 3차 기관은 행정동의 94%(3,345곳)에서 접근 가능한 주민이 없다.</p>
+
+  <table>
+    <caption>도보 15분 안에 기관 접근이 가능한 주민 비율</caption>
+    <thead><tr><th>구분</th><th>1차</th><th>2차</th><th>3차</th></tr></thead>
+    <tbody>
+      <tr><td>전국</td><td>88.7%<i class="bar" style="width:88.7%"></i></td><td>58.1%<i class="bar" style="width:58.1%"></i></td><td>2.2%<i class="bar" style="width:2.2%"></i></td></tr>
+      <tr><td>동</td><td>95.7%<i class="bar" style="width:95.7%"></i></td><td>66.9%<i class="bar" style="width:66.9%"></i></td><td>2.6%<i class="bar" style="width:2.6%"></i></td></tr>
+      <tr><td>읍</td><td>74.8%<i class="bar" style="width:74.8%"></i></td><td>34.2%<i class="bar" style="width:34.2%"></i></td><td>0.4%<i class="bar" style="width:.4%"></i></td></tr>
+      <tr><td>면</td><td>40.8%<i class="bar" style="width:40.8%"></i></td><td>5.4%<i class="bar" style="width:5.4%"></i></td><td>0.0%<i class="bar" style="width:0"></i></td></tr>
+    </tbody>
+  </table>
+
+  <figure class="wide">
+    <img src="./process/img/within15_all.png" alt="행정동별 도보 15분 안에 기관 접근이 가능한 주민 비율을 1차, 2차, 3차로 나란히 그린 전국 지도" loading="lazy" width="1600" height="942">
+    <figcaption>그림 3. 행정동별 도보 15분 안에 기관 접근이 가능한 주민 비율 (1차·2차·3차). 세 지도의 색 구간이 같다.</figcaption>
+  </figure>
+  <details class="more">
+    <summary>차수별 큰 지도 보기</summary>
+    <figure class="wide"><img src="./process/img/within15_1.png" alt="1차 접근 가능 주민 비율 지도" loading="lazy" width="1600" height="1200"><figcaption>1차(의원·보건기관)</figcaption></figure>
+    <figure class="wide"><img src="./process/img/within15_2.png" alt="2차 접근 가능 주민 비율 지도" loading="lazy" width="1600" height="1200"><figcaption>2차(병원급)</figcaption></figure>
+    <figure class="wide"><img src="./process/img/within15_3.png" alt="3차 접근 가능 주민 비율 지도" loading="lazy" width="1600" height="1200"><figcaption>3차(상급종합병원)</figcaption></figure>
+  </details>
+
+  <p>의사 수로 보면 1차에서도 556곳이 0이다. 대부분 면 지역이고, 기관은 있으나 신고된 의사가 없는 보건진료소 등이 있는 곳이다. 정리하면 진료 단계가 높을수록, 그리고 동에서 읍, 면으로 갈수록 차이가 커진다.</p>
+
+  <figure class="wide">
+    <img src="./process/img/doctor_all.png" alt="행정동별 인구 1,000명당 의사 수를 1차, 2차, 3차로 나란히 그린 전국 지도" loading="lazy" width="1600" height="942">
+    <figcaption>그림 4. 행정동별 인구 1,000명당 의사 수, G2SFCA (1차·2차·3차). 0을 따로 두고 값이 있는 행정동을 5분위로 나눴다. 색 구간은 차수마다 다르므로 차수 안에서의 상대 순위로만 읽는다.</figcaption>
+  </figure>
+  <details class="more">
+    <summary>차수별 큰 지도 보기</summary>
+    <figure class="wide"><img src="./process/img/doctor_1.png" alt="1차 인구 1,000명당 의사 수 지도" loading="lazy" width="1600" height="1200"><figcaption>1차</figcaption></figure>
+    <figure class="wide"><img src="./process/img/doctor_2.png" alt="2차 인구 1,000명당 의사 수 지도" loading="lazy" width="1600" height="1200"><figcaption>2차</figcaption></figure>
+    <figure class="wide"><img src="./process/img/doctor_3.png" alt="3차 인구 1,000명당 의사 수 지도" loading="lazy" width="1600" height="1200"><figcaption>3차</figcaption></figure>
+  </details>
+
+  <p><a class="btn" href="https://medaccess-walk15.chiho-kang.workers.dev/" target="_blank" rel="noopener">100m 격자 지도에서 직접 보기</a></p>
+
+  <!-- 3 마무리 -->
+  <h3 id="s3-3">그래서, 우리 동네의 접근성을 알고 있는가</h3>
+  <div class="todo">
+    <ul>
+      <li>문제 제기: 지금 사는 곳, 이사하려는 곳의 병의원 접근성을 알고 고르는 사람은 드물다 (근거가 있으면 함께)</li>
+      <li>이를 돕는 서비스로 연결하는 문장</li>
+      <li>현재 범위: 2025년 실거래 자료 기준. 확장 가능성 한 줄</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────────── 4 ───────────── -->
+<section id="s4">
+  <span class="num">4</span>
+  <h2>서비스: 조건에 맞는 동네 찾기</h2>
+
+  <div class="todo">
+    <ul><li>서비스 이름, 한 줄 소개, 주소(링크)</li></ul>
+  </div>
+
+  <div class="steps">
+    <div><h4>조건 설정</h4><div class="todo">입력 항목 (예산, 지역, 필요한 진료과 등)과 화면</div></div>
+    <div><h4>검색</h4><div class="todo">무엇을 대상으로 어떻게 걸러내는지</div></div>
+    <div><h4>적합도 제공</h4><div class="todo">적합도 계산 방식, 결과 화면</div></div>
+  </div>
+
+  <div class="todo fig">서비스 화면 캡처 또는 시연 영상 자리</div>
+
+  <h3>누가 어떻게 쓰는가</h3>
+  <div class="personas">
+    <div><h4>페르소나 1</h4><div class="todo">이름·상황·필요 → 서비스에서 고른 조건 → 결과</div></div>
+    <div><h4>페르소나 2</h4><div class="todo">이름·상황·필요 → 조건 → 결과</div></div>
+    <div><h4>페르소나 3</h4><div class="todo">(필요하면)</div></div>
+  </div>
+</section>
+
+<!-- ───────────── 5 ───────────── -->
+<section id="s5">
+  <span class="num">5</span>
+  <h2>의의와 한계</h2>
+
+  <h3 style="border-top:0;padding-top:0;margin-top:1rem">의의</h3>
+  <div class="todo">
+    <ul>
+      <li>의세권을 수치로 확인했다는 점 (2장)</li>
+      <li>직선거리가 아닌 실제 보행 거리, 전국 단위 계산 (3장)</li>
+      <li>개인의 주거 선택에 쓸 수 있는 형태로 만들었다는 점 (4장)</li>
+    </ul>
+  </div>
+
+  <h3>한계</h3>
+  <p>접근성 산출(3장 ②)에는 다음 전제가 있다.</p>
+  <ul>
+    <li><strong>이동 수단.</strong> 도보만 반영했고 버스와 자동차는 넣지 않았다. 도보 접근이 불가능하다는 것이 이용할 수 없다는 뜻은 아니다.</li>
+    <li><strong>보행 조건.</strong> 보행 속도를 일괄 시속 4.8km로 두었고, 횡단보도 대기와 경사는 반영하지 않았다.</li>
+    <li><strong>공급의 정의.</strong> 신고된 의사 수만 썼다. 진료 시간과 진료 과목은 반영하지 않았다.</li>
+    <li><strong>평균의 한계.</strong> 일부 주민만 기관에 가까워도 행정동 평균이 커질 수 있다. 그래서 두 지표를 함께 읽어야 한다.</li>
+    <li><strong>기준 시점.</strong> 의료기관은 2026년 9월, 인구는 2026년 4월 자료이다. 서비스의 실거래 자료(2025년)와 시점이 다르다.</li>
+  </ul>
+  <div class="todo">
+    <ul>
+      <li>점수 산출(3장 ①)과 서비스(4장)의 한계</li>
+      <li>앞으로의 확장: 실거래 자료 연도 확대 등</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+<div class="p-sources">
+  <strong>자료 출처</strong>
+  <ul>
+    <li>의료기관: 건강보험심사평가원 (2026년 9월)</li>
+    <li>100m 격자 인구: 국토정보플랫폼 국토통계 (2026년 4월)</li>
+    <li>보행로: © OpenStreetMap 기여자 (ODbL)</li>
+    <li>행정동 경계: 통계청 SGIS (공공누리 제1유형), 가공 vuski/admdongkor (CC BY 4.0)</li>
+    <li>(작성 필요) 기사, 실거래 자료 등 나머지 장의 출처</li>
+  </ul>
+</div>
