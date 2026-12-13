@@ -1,5 +1,5 @@
 <!-- '분석 과정' 탭 본문. index.html 이 탭을 처음 열 때 불러와 #processView 안에 넣는다.
-     '작성 필요' 칸(class="todo")을 채워 나가면 된다. 그림은 process/img/ 에 둔다. -->
+     '작성 필요' 칸(class="todo")을 채워 나가면 된다. 지도·그래프는 process/maps.js 가 그리고 자료는 process/data/ 에 있다. -->
 <div class="p-top">
   <div class="kicker">걸어서 15분 의료 접근성</div>
   <h1>의세권은 실재하는가 <small style="font-size:1rem;color:var(--muted);font-weight:500">(가제)</small></h1>
@@ -93,9 +93,15 @@
   <div class="eq"><i>d</i><sub>0</sub> = 4.8 km/h × 15분 = 1,200 m</div>
   <p>이렇게 구한 격자–기관 쌍 가운데 도보 거리가 1,200m 이하인 것은 약 873만 개이다.</p>
 
-  <figure class="small">
-    <img src="./process/img/walk.png" alt="서울대학교병원에서 보행로를 따라 5분, 10분, 15분 안에 접근 가능한 범위와 직선거리 1,200m 원을 겹친 지도" loading="lazy" width="1272" height="1272">
-    <figcaption>그림 1. 도보 15분 범위 예시 (서울대학교병원). 파란 면과 점선이 보행로를 따라 접근 가능한 범위(걸어간 길을 약 110m 폭으로 넓혀 다듬은 추정 범위)이고, 회색 점선 원은 직선거리 1,200m이다.</figcaption>
+  <figure id="pmWalk">
+    <div class="pm-map pm-walk" role="application" aria-label="서울대학교병원 도보 5·10·15분 범위 지도"></div>
+    <ul class="pm-key">
+      <li><i class="k-reach"></i>보행로를 따라 5·10·15분 안에 접근 가능한 범위</li>
+      <li><i class="k-road"></i>15분 안에 걸어간 보행로</li>
+      <li><i class="k-ring"></i>직선거리 1,200m</li>
+      <li><i class="k-dot"></i>서울대학교병원</li>
+    </ul>
+    <figcaption>그림 1. 도보 15분 범위 예시 (서울대학교병원). 파란 면은 걸어간 길을 약 110m 폭으로 넓혀 다듬은 추정 범위이다. 직선거리 원 안이라도 길이 이어지지 않으면 범위에서 빠진다. 지도는 끌어서 옮기고, Ctrl(맥은 ⌘)+스크롤이나 오른쪽 위 단추로 확대한다.</figcaption>
   </figure>
 
   <h4>접근성 지수 (G2SFCA)</h4>
@@ -104,9 +110,9 @@
   <p>먼저 거리에 따라 줄어드는 가중치를 둔다. 거리 0에서 1이고 1,200m에서 0이 된다. 300m는 약 0.92, 600m는 약 0.70, 1,000m는 약 0.25이다.</p>
   <div class="eq"><i>G</i>(<i>d</i>) = <span class="frac"><span>exp(−½·(<i>d</i>/<i>d</i><sub>0</sub>)²) − exp(−½)</span><span>1 − exp(−½)</span></span> <small><i>d</i> &gt; <i>d</i><sub>0</sub>이면 0</small></div>
 
-  <figure class="small">
-    <img src="./process/img/weight.png" alt="거리 0에서 1, 1,200m에서 0으로 줄어드는 가우시안 거리 가중치 곡선" loading="lazy" width="1384" height="783">
-    <figcaption>그림 2. 거리 가중치 <i>G</i>(<i>d</i>).</figcaption>
+  <figure id="pmWeightFig">
+    <div class="pm-chart" id="pmWeight"></div>
+    <figcaption>그림 2. 거리 가중치 <i>G</i>(<i>d</i>). 그래프 위에서 움직이거나 아래 막대를 옮기면 그 거리의 가중치가 나온다.</figcaption>
   </figure>
 
   <p>1단계에서는 기관마다 의사 수를 주변 인구로 나눈다. 인구는 거리 가중치를 곱해 더한다. 기관 <i>j</i>가 주변 주민 한 명에게 제공할 수 있는 의사 수라는 뜻이다.</p>
@@ -144,29 +150,25 @@
     </tbody>
   </table>
 
-  <figure class="wide">
-    <img src="./process/img/within15_all.png" alt="행정동별 도보 15분 안에 기관 접근이 가능한 주민 비율을 1차, 2차, 3차로 나란히 그린 전국 지도" loading="lazy" width="1600" height="942">
-    <figcaption>그림 3. 행정동별 도보 15분 안에 기관 접근이 가능한 주민 비율 (1차·2차·3차). 세 지도의 색 구간이 같다.</figcaption>
+  <figure id="pmDong">
+    <div class="pm-bar">
+      <div class="pm-seg" role="group" aria-label="지표">
+        <button type="button" data-kind="w">접근 가능 주민 비율</button><button type="button" data-kind="d">의사 수</button>
+      </div>
+      <div class="pm-seg" role="group" aria-label="진료 단계">
+        <button type="button" data-tier="1">1차</button><button type="button" data-tier="2">2차</button><button type="button" data-tier="3">3차</button>
+      </div>
+      <label class="pm-go">지역 <select aria-label="시도로 이동"><option value="">전국</option></select></label>
+    </div>
+    <div class="pm-wrap">
+      <div class="pm-map pm-dong" role="application" aria-label="행정동별 접근성 지도"></div>
+      <div class="pm-tip" hidden></div>
+    </div>
+    <div class="pm-legend"></div>
+    <figcaption>그림 3. 행정동별 도보 15분 의료 접근성. 위 단추로 지표와 진료 단계를 바꾸고, 행정동에 마우스를 올리면(휴대폰은 누르면) 이름과 값이 나온다. 지도는 끌어서 옮기고, Ctrl(맥은 ⌘)+스크롤이나 오른쪽 위 단추로 확대한다.</figcaption>
   </figure>
-  <details class="more">
-    <summary>차수별 큰 지도 보기</summary>
-    <figure class="wide"><img src="./process/img/within15_1.png" alt="1차 접근 가능 주민 비율 지도" loading="lazy" width="1600" height="1200"><figcaption>1차(의원·보건기관)</figcaption></figure>
-    <figure class="wide"><img src="./process/img/within15_2.png" alt="2차 접근 가능 주민 비율 지도" loading="lazy" width="1600" height="1200"><figcaption>2차(병원급)</figcaption></figure>
-    <figure class="wide"><img src="./process/img/within15_3.png" alt="3차 접근 가능 주민 비율 지도" loading="lazy" width="1600" height="1200"><figcaption>3차(상급종합병원)</figcaption></figure>
-  </details>
 
-  <p>의사 수로 보면 1차에서도 556곳이 0이다. 대부분 면 지역이고, 기관은 있으나 신고된 의사가 없는 보건진료소 등이 있는 곳이다. 정리하면 진료 단계가 높을수록, 그리고 동에서 읍, 면으로 갈수록 차이가 커진다.</p>
-
-  <figure class="wide">
-    <img src="./process/img/doctor_all.png" alt="행정동별 인구 1,000명당 의사 수를 1차, 2차, 3차로 나란히 그린 전국 지도" loading="lazy" width="1600" height="942">
-    <figcaption>그림 4. 행정동별 인구 1,000명당 의사 수, G2SFCA (1차·2차·3차). 0을 따로 두고 값이 있는 행정동을 5분위로 나눴다. 색 구간은 차수마다 다르므로 차수 안에서의 상대 순위로만 읽는다.</figcaption>
-  </figure>
-  <details class="more">
-    <summary>차수별 큰 지도 보기</summary>
-    <figure class="wide"><img src="./process/img/doctor_1.png" alt="1차 인구 1,000명당 의사 수 지도" loading="lazy" width="1600" height="1200"><figcaption>1차</figcaption></figure>
-    <figure class="wide"><img src="./process/img/doctor_2.png" alt="2차 인구 1,000명당 의사 수 지도" loading="lazy" width="1600" height="1200"><figcaption>2차</figcaption></figure>
-    <figure class="wide"><img src="./process/img/doctor_3.png" alt="3차 인구 1,000명당 의사 수 지도" loading="lazy" width="1600" height="1200"><figcaption>3차</figcaption></figure>
-  </details>
+  <p>지도의 지표를 '의사 수'로 바꾸면 인구 1,000명당 의사 수가 나온다. 1차에서도 556곳이 0이다. 대부분 면 지역이고, 기관은 있으나 신고된 의사가 없는 보건진료소 등이 있는 곳이다. 정리하면 진료 단계가 높을수록, 그리고 동에서 읍, 면으로 갈수록 차이가 커진다.</p>
 
   <p><a class="btn" href="https://medaccess-walk15.chiho-kang.workers.dev/" target="_blank" rel="noopener">100m 격자 지도에서 직접 보기</a></p>
 

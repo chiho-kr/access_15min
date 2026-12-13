@@ -101,4 +101,54 @@
     .p-top { padding-top: 3rem; }
     .stats, .steps, .personas { grid-template-columns: 1fr; }
   }
+
+  /* 인터랙티브 지도·그래프 (process/maps.js) */
+  .pm-map { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #f0f2ed; overflow: hidden;
+    font-size: 12px; line-height: 1.4; color: var(--muted); }
+  .pm-walk { height: min(34rem, 70vh); }
+  .pm-dong { height: min(40rem, 75vh); }
+  .pm-wrap { position: relative; }
+  .pm-bar { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-bottom: .6rem; }
+  .pm-seg { display: inline-flex; padding: 3px; gap: 2px; background: #f1f3f4; border-radius: 8px; }
+  .pm-seg button { border: 0; border-radius: 6px; background: transparent; padding: .35rem .8rem; font-size: .85rem;
+    color: #5b646b; font-weight: 600; white-space: nowrap; }
+  .pm-seg button[aria-pressed="true"] { background: var(--fg); color: #fff; }
+  .pm-go { margin-left: auto; display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; color: #5b646b; }
+  .pm-go select { font: inherit; color: var(--fg); padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .pm-legend { margin-top: .6rem; padding: .7rem .9rem; background: var(--soft); border-radius: 6px; font-size: 13px; line-height: 1.6;
+    font-variant-numeric: tabular-nums; }
+  .pm-legend strong { display: block; margin-bottom: .3rem; font-size: 13.5px; }
+  .pm-legend ul { list-style: none; margin: 0; padding: 0; }
+  .pm-legend li { display: grid; grid-template-columns: 14px 9em 5em 4.5em; gap: .4rem; align-items: center; }
+  .pm-legend li span:nth-child(n+3) { text-align: right; }
+  .pm-legend li.head { color: var(--muted); font-size: 12px; }
+  .pm-legend li i { width: 12px; height: 12px; border-radius: 2px; }
+  .pm-legend small { display: block; margin-top: .35rem; font-size: 12px; color: var(--muted); }
+  .pm-tip { position: absolute; z-index: 3; pointer-events: none; padding: .45rem .6rem; border-radius: 6px; background: var(--fg);
+    color: #fff; font-size: 12px; line-height: 1.55; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+    font-variant-numeric: tabular-nums; }
+  .pm-tip[hidden] { display: none; }
+  .pm-tip b, .pm-tip span { display: block; }
+  .pm-tip span { color: #c9ced3; }
+  .pm-tip span.on { color: #fff; font-weight: 600; }
+  .pm-dot { width: 16px; height: 16px; border-radius: 50%; background: #c026d3; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+  .pm-key { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .6rem 0 0; padding: 0; font-size: .82rem; color: #44525e; }
+  .pm-key li { display: flex; align-items: center; gap: .45rem; }
+  .pm-key i { width: 22px; height: 12px; flex-shrink: 0; }
+  .pm-key .k-reach { background: rgba(0,132,255,.2); border: 1.2px dashed #0084FF; border-radius: 3px; }
+  .pm-key .k-road { height: 0; border-top: 1.5px solid #7d8894; }
+  .pm-key .k-ring { height: 0; border-top: 2px dotted #6b7278; }
+  .pm-key .k-dot { width: 12px; height: 12px; border-radius: 50%; background: #c026d3; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9ced3; }
+  .pm-chart svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+    cursor: crosshair; touch-action: pan-y; font-family: inherit; }
+  .pm-chart text { font-size: 12px; fill: var(--muted); }
+  .pm-chart .grid { stroke: var(--line); }
+  .pm-chart .limit { stroke: #9aa2a8; stroke-dasharray: 4 4; }
+  .pm-chart .curve { fill: none; stroke: var(--blue); stroke-width: 2.5; }
+  .pm-chart .cur-x { stroke: var(--orange); stroke-width: 1; }
+  .pm-chart .cur-dot { fill: var(--orange); stroke: #fff; stroke-width: 2; }
+  .pm-range { display: flex; align-items: center; gap: .7rem; margin-top: .6rem; font-size: .88rem; }
+  .pm-range input { flex: 1; accent-color: var(--orange); }
+  .pm-range output { min-width: 13em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 700px) { .pm-go { margin-left: 0; } }
 }
